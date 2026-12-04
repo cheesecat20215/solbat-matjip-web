@@ -31,6 +31,12 @@ h1 .hl{background:linear-gradient(transparent 58%,var(--lime) 58%);padding:0 4px
 .kpi b{font:400 21px Jua;margin-right:4px}
 .k1{background:var(--sun)}.k2{background:var(--lime)}.k3{background:var(--sky)}.k4{background:var(--pink)}.k5{background:#fff}.k6{background:#fee500}
 #status{font-size:12.5px;color:var(--mute);margin:0 0 10px}
+.feed{margin:0 0 14px}.feed .fh{display:flex;align-items:center;gap:10px;margin:0 0 8px}.feed h2{font:400 22px/1.1 Jua;margin:0}.feed h2 small{font:700 13px "Gothic A1";color:var(--mute);margin-left:4px}
+.feed .fl{display:flex;gap:10px;overflow-x:auto;padding:2px 4px 10px 2px;scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch}.feed.all .fl{flex-wrap:wrap;overflow:visible}
+.fi{flex:0 0 250px;max-width:100%;scroll-snap-align:start;text-align:left;background:var(--card);color:var(--ink);border:2.5px solid var(--line);border-radius:16px;padding:10px 12px;cursor:pointer;display:grid;gap:4px;align-content:start;box-shadow:3px 3px 0 var(--line);font:inherit}
+.fi:hover{transform:translate(-1px,-1px);box-shadow:4px 4px 0 var(--line)}.fi .t{font-size:13.5px;line-height:1.4;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
+.card .said{font-size:12.5px;color:var(--mute);line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
+@media(prefers-reduced-motion:reduce){.fi:hover{transform:none}}
 .main{display:grid;grid-template-columns:minmax(0,1fr) 390px;gap:22px;align-items:start}
 .side{display:grid;gap:18px;position:sticky;top:14px;max-height:calc(100vh - 28px);overflow:auto;padding:2px 6px 6px 2px}
 @media(max-width:1020px){.main{grid-template-columns:minmax(0,1fr)}.side{position:static;max-height:none;overflow:visible}}
@@ -137,6 +143,7 @@ ol.top li::before{content:counter(t);font:400 18px Jua;width:30px;height:30px;fl
   <div class="kpis" id="kpis"></div>
 </header>
 <p id="status">불러오는 중…</p>
+<section class="feed" id="feed" aria-label="최근 후기"></section>
 
 <div class="main">
 <main>
@@ -310,19 +317,29 @@ function reroll(){if(spinning)return;const pool=filtered();if(pool.length<2)retu
   if(!el||matchMedia("(prefers-reduced-motion: reduce)").matches){rnd[filt.pay]=fin.id;return render()}
   spinning=true;el.classList.add("spin");let i=0;const tm=setInterval(()=>{el.textContent=pool[Math.floor(Math.random()*pool.length)].name;if(++i>=10){clearInterval(tm);spinning=false;rnd[filt.pay]=fin.id;render()}},70)}
 
+const fDate=ts=>ts?new Date(ts).toLocaleDateString("ko-KR",{month:"numeric",day:"numeric"}):"";
+function fiHTML(r){const p=find(r.pid);if(!p)return"";
+  return `<button class="fi" data-open="${esc(p.id)}" type="button"><span><b class="jua" style="font-size:17px">${esc(p.name)}</b> <span class="stars">${starTxt(r.r)}</span></span>
+  <span class="dim" style="font-size:12px">${esc(r.nm)}${r.g?`<span class="gtag g${r.g}">${r.g}조${r.kind==="g"?" 대표":""}</span>`:""} · ${fDate(r.ts)}</span>${r.t?`<span class="t">${esc(r.t)}</span>`:""}</button>`}
+let feedAll=false;
+function drawFeed(allRs){const rs=allRs.filter(x=>find(x.pid)).sort((a,b)=>b.ts-a.ts),fs=$("#feed");fs.classList.toggle("all",feedAll);
+  fs.innerHTML=`<div class="fh"><h2>💬 최근 후기<small>${rs.length}개</small></h2>${rs.length>4?`<button class="btn ghost sm" id="feedAll" type="button">${feedAll?"접기":"전체 보기"}</button>`:""}</div>`
+   +(rs.length?`<div class="fl">${(feedAll?rs:rs.slice(0,12)).map(fiHTML).join("")}</div>`:`<p class="empty" style="padding:4px 0">아직 후기가 없어요. 가게 카드를 눌러 첫 후기를 남겨 보세요! ✍️</p>`)}
 function cardHTML(p){const s=stat(p.id),e=ext[p.id]||{},k=kk(p),g=GG[p.name],z=ZPON[p.name];const isNew=p.note.startsWith("NEW");
+  const lt=s.rs.filter(x=>x.t).sort((a,b)=>b.ts-a.ts)[0];
   return `<button class="card" data-open="${esc(p.id)}"><span class="pay p-${p.pay}">${PAY[p.pay]}</span>
   <span class="nm">${esc(p.name)}${isNew?'<span class="new">NEW</span>':""}</span><span class="mn">${CE[p.cat]||""} ${esc(p.menu)}</span>
   ${p.addr?`<span class="mn">📍 ${esc(p.addr)}</span>`:""}${p.note?`<span class="memo">${esc(p.note.replace(/^NEW! ?/,""))}</span>`:""}
   <span class="row">${s.n?`<span class="stars">★ ${s.avg.toFixed(1)}</span><span class="dim">후기 ${s.n}</span>`:'<span class="dim">첫 별점을 남겨줘!</span>'}
   ${k?`<span class="tag kt">카카오 ★${k[0].toFixed(1)} · ${k[1]}건</span>`:""}${e.g?`<span class="tag gt">구글 ★${esc(e.g)}</span>`:g?`<span class="tag gt">구글 ★${g[0].toFixed(1)}</span>`:""}
-  ${z&&p.pay!=="o"?'<span class="tag zp">제로페이 등록 ✓</span>':""}</span></button>`}
+  ${z&&p.pay!=="o"?'<span class="tag zp">제로페이 등록 ✓</span>':""}</span>${lt?`<span class="said">💬 ${esc(lt.nm)}: ${esc(lt.t)}</span>`:""}</button>`}
 
 function render(){reindex();rebuild();
   const A=board(),allRs=[...RV.values()].flat(),nR=allRs.length,rated=A.filter(p=>RV.has(p.id)).length;
   const nO=A.filter(p=>p.pay==="o").length,nX=A.filter(p=>p.pay==="x").length,nE=A.length-nO-nX,pc=v=>Math.round(v/A.length*100);
   const KL=A.map(kk).filter(Boolean),kAvg=KL.length?(KL.reduce((s,k)=>s+k[0],0)/KL.length).toFixed(1):"–",avgAll=nR?(allRs.reduce((s,x)=>s+x.r,0)/nR).toFixed(1):"–";
   $("#kpis").innerHTML=`<span class="kpi k1"><b>${A.length}</b>곳 보드</span><span class="kpi k2"><b>${pc(nO)}%</b>비플 O</span><span class="kpi k3"><b>${NEAR.length}</b>곳 근처 비플</span><span class="kpi k4"><b>${nR}</b>개 후기 · ★${avgAll}</span><span class="kpi k6"><b>${kAvg}</b>카카오 평균</span>`;
+  drawFeed(allRs);
   const cnt=k=>filtered(k).length;
   $("#tabs").innerHTML=[["o","비플페이 O"],["x","비플페이 X"],["e","그 외"],["a","전체"],["n","📍 근처 비플 가맹점"]].map(([k,t])=>`<button class="tab t-${k}" data-pay="${k}" aria-pressed="${filt.pay===k}">${t}<small>${cnt(k)}</small></button>`).join("");
   $("#cats").innerHTML=["전체",...CATS].map(c=>`<button class="chip" data-cat="${c}" aria-pressed="${filt.cat===c}">${CE[c]||"✨"} ${c}</button>`).join("");
@@ -450,6 +467,7 @@ const ladRO=new ResizeObserver(()=>drawLadder());ladRO.observe($("#lfig"));
 /* ---------- 이벤트 ---------- */
 document.addEventListener("click",e=>{if(e.target.classList&&e.target.classList.contains("ov"))return closeAll();const t=e.target.closest("button");if(!t)return;
   if(t.id==="rAgain")return reroll();
+  if(t.id==="feedAll"){feedAll=!feedAll;return drawFeed([...RV.values()].flat())}
   if(t.dataset.open)return openDlg(t.dataset.open);
   if(t.hasAttribute("data-close"))return closeAll();
   if(t.dataset.cat){filt.cat=t.dataset.cat;return render()}
