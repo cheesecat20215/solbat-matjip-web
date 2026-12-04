@@ -118,8 +118,11 @@ ol.top li::before{content:counter(t);font:400 18px Jua;width:30px;height:30px;fl
 .xr b{font:400 15px Jua}.xr .big{font:400 26px/1.1 Jua;color:var(--star)}.xr .sm{font-size:12px;color:var(--mute)}.xr.k{background:#fff8c2;color:#17151c}.xr.k .sm{color:#5b5640}
 @media(max-width:520px){.ext3{grid-template-columns:minmax(0,1fr)}}
 .inner{background:var(--soft);border-radius:14px;padding:12px}
-.starpick{display:flex}.starpick button{background:none;border:0;font-size:34px;line-height:1;color:light-dark(#d9d2c0,#3c3946);cursor:pointer;min-width:44px;min-height:44px;transition:transform .1s}
-.starpick button.on{color:var(--star)}.starpick button:hover{transform:scale(1.15)}
+.starpick{display:flex;align-items:center;gap:2px}.sp{position:relative;width:44px;height:44px;display:inline-grid;place-items:center}
+.sv,.sfill{background:linear-gradient(90deg,var(--star) var(--f),light-dark(#d9d2c0,#3c3946) var(--f));-webkit-background-clip:text;background-clip:text;color:transparent}
+.sv{font-size:36px;line-height:1;pointer-events:none;transition:transform .1s}.sp:hover .sv{transform:scale(1.12)}
+.sp .h{position:absolute;top:0;bottom:0;width:50%;background:none;border:0;padding:0;cursor:pointer}.sp .h.l{left:0}.sp .h.r{right:0}.sp .h:focus-visible{outline:2px solid var(--line);outline-offset:-2px;border-radius:6px}
+.pv{font:400 20px Jua;margin-left:8px;min-width:48px}.sfill{letter-spacing:-1px}
 .seg{display:flex;gap:6px;flex-wrap:wrap}
 .seg button{border:2px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:4px 12px;min-height:40px;cursor:pointer;font-weight:600;font-size:14px}
 .seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
@@ -286,14 +289,17 @@ const find=id=>byId.get(id);
 const kk=p=>KK[p.name],kUrl=k=>"https://place.map.kakao.com/"+k[2];
 const q=(n,a)=>encodeURIComponent(a?n+" 솔밭공원역":"솔밭공원역 "+n);
 const links=n=>`<a class="mN" href="https://map.naver.com/p/search/${q(n)}" target="_blank" rel="noopener">네이버지도</a><a class="mG" href="https://www.google.com/maps/search/?api=1&query=${q(n,1)}" target="_blank" rel="noopener">구글지도</a><a class="mK" href="https://map.kakao.com/?q=${q(n)}" target="_blank" rel="noopener">카카오맵</a>`;
-const starTxt=v=>"★".repeat(Math.round(v))+"☆".repeat(5-Math.round(v));
+const r2=v=>Math.round(+v*2)/2;
+const starTxt=v=>{v=r2(v);return `<span class="sfill" style="--f:${v*20}%" role="img" aria-label="별점 ${v}점">★★★★★</span>${v%1?` <small>${v}</small>`:""}`};
+const spF=i=>pick>=i?100:pick>=i-.5?50:0;
+function updStars(){document.querySelectorAll(".sp").forEach((s,k)=>s.querySelector(".sv").style.setProperty("--f",spF(k+1)+"%"));document.querySelectorAll("[data-star]").forEach(b=>b.setAttribute("aria-checked",+b.dataset.star===pick));const pv=$("#pv");if(pv)pv.textContent=pick?pick+"점":""}
 const gNum=v=>{const n=Math.round(+v);return n>=1&&n<=4?n:0};
 
 /* ---------- 후기 집계 ---------- */
 /* items 키: 가게id = 개인 후기, 가게id~g조번호 = 조 대표 후기 */
 let RV=new Map();
 function rebuild(){RV=new Map();for(const [uid,d] of Object.entries(reviews)){const its=d&&d.items;if(!its||typeof its!=="object")continue;
-  for(const [key,it] of Object.entries(its)){if(!it||typeof it!=="object")continue;const r=Math.round(+it.r);if(!(r>=1&&r<=5))continue;
+  for(const [key,it] of Object.entries(its)){if(!it||typeof it!=="object")continue;const r=r2(it.r);if(!(r>=0.5&&r<=5))continue;
     const m=/^(.+)~g([1-4])$/.exec(key);const pid=m?m[1]:key,kind=m?"g":"p",g=m?+m[2]:gNum(it.g);
     const row={uid,key,pid,kind,g,r,nm:String(it.nm||d.nick||"익명").slice(0,12),t:String(it.t||"").slice(0,200),ts:+it.ts||0};
     if(!RV.has(pid))RV.set(pid,[]);RV.get(pid).push(row)}}
@@ -374,7 +380,7 @@ function render(){reindex();rebuild();
 let cur=null,pick=0,rvKind="p",rvGroup=0,rvFilter="all";
 const myItems=()=>(reviews[myId]&&reviews[myId].items)||{};
 const myKey=()=>rvKind==="g"&&rvGroup?cur+"~g"+rvGroup:cur;
-function loadMine(){const it=myItems()[myKey()];pick=it?Math.round(+it.r)||0:0;return it||{}}
+function loadMine(){const it=myItems()[myKey()];pick=it?r2(it.r)||0:0;return it||{}}
 function openDlg(id){if(!find(id))return;cur=id;const mine=myItems();const prefG=gNum((reviews[myId]||{}).g);
   rvKind=mine[id]?"p":"p";rvGroup=prefG;rvFilter="all";loadMine();drawDlg(true);$("#ov").classList.add("on");document.body.style.overflow="hidden";setTimeout(()=>$("#dlg .x")?.focus(),30)}
 function closeAll(){for(const o of document.querySelectorAll(".ov"))o.classList.remove("on");document.body.style.overflow="";cur=null}
@@ -404,7 +410,7 @@ function drawDlg(fresh){const p=find(cur);if(!p)return closeAll();const s=stat(p
      <button type="button" data-kind="p" aria-pressed="${rvKind==="p"}">🙋 개인 후기</button><button type="button" data-kind="g" aria-pressed="${rvKind==="g"}">👥 조 대표 후기</button></div></div>
    <div><span class="dim" style="font-size:13px">${rvKind==="g"?"어느 조의 대표 후기인가요? (필수)":"소속 조 (선택)"}</span><div class="seg" role="group" aria-label="조 선택" style="margin-top:4px">
      ${rvKind==="g"?"":`<button type="button" data-grp="0" aria-pressed="${rvGroup===0}">선택 안 함</button>`}${GROUPS.map(g=>`<button type="button" data-grp="${g}" aria-pressed="${rvGroup===g}">${g}조</button>`).join("")}</div></div>
-   <div class="starpick" role="radiogroup" aria-label="별점">${[1,2,3,4,5].map(i=>`<button type="button" data-star="${i}" class="${i<=pick?"on":""}" role="radio" aria-checked="${i===pick}" aria-label="${i}점">★</button>`).join("")}</div>
+   <div class="starpick" role="radiogroup" aria-label="별점 (0.5점 단위)">${[1,2,3,4,5].map(i=>`<span class="sp"><span class="sv" style="--f:${spF(i)}%">★</span><button type="button" class="h l" data-star="${i-.5}" role="radio" aria-checked="${pick===i-.5}" aria-label="${i-.5}점"></button><button type="button" class="h r" data-star="${i}" role="radio" aria-checked="${pick===i}" aria-label="${i}점"></button></span>`).join("")}<span class="pv" id="pv">${pick?pick+"점":""}</span></div><span class="dim" style="font-size:12px;margin-top:-6px">💡 별 왼쪽 절반을 누르면 0.5점이에요</span>
    <label>한 줄 후기<textarea id="rT" rows="2" maxlength="200" placeholder="예: 김치말이국수 꼭 드세요, 점심엔 줄 있음">${esc(keep?keep.t:(it.t||""))}</textarea></label>
    <label style="max-width:260px">${rvKind==="g"?"작성자 (이름 또는 가명)":"이름 또는 가명"}<input id="rN" maxlength="12" placeholder="예: 먹짱, 김OO (비우면 익명)" value="${esc(keep?keep.n:defName)}"></label>
    <div class="hdr-btns"><button type="button" class="btn pink" data-saverv>${it.r?"후기 수정":"후기 남기기"}</button>${it.r?'<button type="button" class="btn ghost sm" data-delrv>이 후기 삭제</button>':""}<span id="rmsg" class="dim"></span></div></div>`}
@@ -472,7 +478,7 @@ document.addEventListener("click",e=>{if(e.target.classList&&e.target.classList.
   if(t.hasAttribute("data-close"))return closeAll();
   if(t.dataset.cat){filt.cat=t.dataset.cat;return render()}
   if(t.dataset.pay){filt.pay=t.dataset.pay;filt.cat="전체";return render()}
-  if(t.dataset.star){pick=+t.dataset.star;document.querySelectorAll("[data-star]").forEach(b=>{b.classList.toggle("on",+b.dataset.star<=pick);b.setAttribute("aria-checked",+b.dataset.star===pick)});return}
+  if(t.dataset.star){pick=r2(t.dataset.star);updStars();return}
   if(t.dataset.kind){rvKind=t.dataset.kind;if(rvKind==="g"&&!rvGroup)rvGroup=gNum((reviews[myId]||{}).g);const keep=$("#rN")?.value;loadMine();drawDlg(true);if(keep&&$("#rN"))$("#rN").value=keep;return}
   if(t.dataset.grp!==undefined){rvGroup=+t.dataset.grp;const keep=$("#rN")?.value;loadMine();drawDlg(true);if(keep&&$("#rN"))$("#rN").value=keep;return}
   if(t.dataset.rf){rvFilter=t.dataset.rf;return drawDlg()}
