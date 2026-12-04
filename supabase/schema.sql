@@ -68,3 +68,21 @@ revoke insert, update, delete on public.reviews, public.ext, public.places, publ
 revoke all on function public.save_review(text, text, jsonb), public.save_ext(text, jsonb), public.add_place(text, jsonb), public.save_ladder(jsonb) from public;
 grant execute on function public.save_review(text, text, jsonb), public.save_ext(text, jsonb), public.add_place(text, jsonb), public.save_ladder(jsonb) to anon, authenticated;
 grant select on public.reviews, public.ext, public.places, public.ladder to anon, authenticated;
+
+-- 피드백 게시판: 누구나 읽기 가능, 쓰기는 add_feedback 함수로만. 상태(status)·답변(reply)은 관리자만 대시보드에서 수정
+create table if not exists public.feedback (id bigint generated always as identity primary key, kind text not null, area text not null, body text not null, nm text not null default '익명', status text not null default '접수', reply text, created_at timestamptz default now());
+alter table public.feedback enable row level security;
+drop policy if exists "read feedback" on public.feedback;
+create policy "read feedback" on public.feedback for select using (true);
+create or replace function public.add_feedback(p_kind text, p_area text, p_body text, p_nm text)
+returns void language plpgsql security definer set search_path = public as $$
+begin
+  if p_kind not in ('버그','불편','개선 아이디어','새 기능','기타') then raise exception 'bad kind'; end if;
+  if length(coalesce(p_area,'')) > 30 or length(trim(coalesce(p_body,''))) < 2 or length(p_body) > 1000 or length(coalesce(p_nm,'')) > 12 then raise exception 'bad input'; end if;
+  if (select count(*) from feedback where created_at > now() - interval '1 minute') >= 20 then raise exception 'too many'; end if;
+  insert into feedback(kind, area, body, nm) values (p_kind, coalesce(nullif(trim(p_area),''),'전체'), trim(p_body), coalesce(nullif(trim(p_nm),''),'익명'));
+end $$;
+revoke insert, update, delete on public.feedback from anon, authenticated;
+revoke all on function public.add_feedback(text, text, text, text) from public;
+grant execute on function public.add_feedback(text, text, text, text) to anon, authenticated;
+grant select on public.feedback to anon, authenticated;

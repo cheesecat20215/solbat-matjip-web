@@ -31,6 +31,7 @@ h1 .hl{background:linear-gradient(transparent 58%,var(--lime) 58%);padding:0 4px
 .kpi b{font:400 21px Jua;margin-right:4px}
 .k1{background:var(--sun)}.k2{background:var(--lime)}.k3{background:var(--sky)}.k4{background:var(--pink)}.k5{background:#fff}.k6{background:#fee500}
 #status{font-size:12.5px;color:var(--mute);margin:0 0 10px}
+.fblink{display:inline-block;margin-top:8px;font:600 13px "Gothic A1";color:#17151c;text-decoration:none;background:var(--sun);border:2px solid var(--line);border-radius:999px;padding:5px 12px;box-shadow:2px 2px 0 var(--line)}.fblink:hover{transform:translate(-1px,-1px);box-shadow:3px 3px 0 var(--line)}
 .feed{margin:0 0 14px}.feed .fh{display:flex;align-items:center;gap:10px;margin:0 0 8px}.feed h2{font:400 22px/1.1 Jua;margin:0}.feed h2 small{font:700 13px "Gothic A1";color:var(--mute);margin-left:4px}
 .feed .fl{display:flex;gap:10px;overflow-x:auto;padding:2px 4px 10px 2px;scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch}.feed.all .fl{flex-wrap:wrap;overflow:visible}
 .fi{flex:0 0 250px;max-width:100%;scroll-snap-align:start;text-align:left;background:var(--card);color:var(--ink);border:2.5px solid var(--line);border-radius:16px;padding:10px 12px;cursor:pointer;display:grid;gap:4px;align-content:start;box-shadow:3px 3px 0 var(--line);font:inherit}
@@ -142,6 +143,7 @@ ol.top li::before{content:counter(t);font:400 18px Jua;width:30px;height:30px;fl
   <div>
     <h1>솔밭공원역 <span class="hl">맛집 LIST</span></h1>
     <span class="tagline">(는 업데이트 됩니다…♡) 우이신설선 솔밭공원역 근처</span>
+    <a class="fblink" href="https://cheesecat20215.github.io/solbat-matjip-web/feedback.html" target="_top">🛠 불편한 점·고칠 점 알려주기</a>
   </div>
   <div class="kpis" id="kpis"></div>
 </header>
@@ -270,8 +272,13 @@ async function sb(path,opt={}){const h={apikey:SB.key,"Content-Type":"applicatio
     if(!r.ok){const e=new Error("sb "+r.status);e.status=r.status;throw e}const tx=await r.text();return tx?JSON.parse(tx):null}
   finally{clearTimeout(t)}}
 const rpc=(f,a)=>sb("rpc/"+f,{method:"POST",body:JSON.stringify(a)});
+/* 💡 입력 중(후기·이름·메모 칸에 커서가 있을 때)에는 팝업을 다시 그리지 않아요 → 커서가 사라지지 않음 */
+const typing=()=>{const a=document.activeElement;return !!(a&&a.closest&&a.closest(".dlg,.ov")&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))};
+let sbSig="";
 async function sbPull(first){if(sbBusy)return;sbBusy=true;try{
   const [rv,ex,pl,ld]=await Promise.all([sb("reviews?select=uid,body"),sb("ext?select=pid,body"),sb("places?select=id,body&order=created_at"),sb("ladder?select=body&id=eq.last")]);
+  $("#status").textContent="✅ 팀원들과 공유 중 (웹 버전) · 카드를 눌러 별점·후기를 남겨 보세요";
+  const sig=JSON.stringify([rv,ex,pl,ld]);if(!first&&sig===sbSig)return;sbSig=sig;
   const r={};(rv||[]).forEach(x=>{r[x.uid]=x.body});reviews=cleanReviews(r);
   const e={};(ex||[]).forEach(x=>{const v=x.body||{};e[x.pid]={g:String(v.g||"").slice(0,4),nv:String(v.nv||"").slice(0,8),ts:+v.ts||0}});ext=e;
   extra=(pl||[]).map(x=>cleanPlace(x.id,x.body)).filter(Boolean);
@@ -372,7 +379,7 @@ function render(){reindex();rebuild();
   $("#ins").innerHTML=[`비플 O ${nO}곳 중 <b>${oCat[0]}</b>이 ${oCat[1]}곳으로 최다`,kOtop?`카카오 기준 비플 O 1등은 <b>${esc(kOtop.name)}</b>(★${kk(kOtop)[0].toFixed(1)}, 후기 ${kk(kOtop)[1]}건)`:"",
     kLow?`<b>${esc(kLow.name)}</b>은 카카오 후기 ${kk(kLow)[1]}건에 ★${kk(kLow)[0].toFixed(1)}로 가장 낮아요`:"",xz?`보드엔 비플 X인데 제로페이 가맹점으로 등록된 곳이 ${xz}곳 있어요. 비플 되는지 확인해 볼 만해요`:"",
     `보드 밖에도 근처 비플(제로페이) 가맹점이 <b>${NEAR.length}곳</b> 더 있어요`].filter(Boolean).map(t=>`<li>${t}</li>`).join("");
-  if(cur&&$("#ov").classList.contains("on"))drawDlg();
+  if(cur&&$("#ov").classList.contains("on")&&!typing())drawDlg();
   drawShared();
 }
 
