@@ -29,7 +29,12 @@ h1 .hl{background:linear-gradient(transparent 58%,var(--lime) 58%);padding:0 4px
 .kpis{display:flex;flex-wrap:wrap;gap:8px}
 .kpi{padding:7px 14px;border-radius:999px;border:2.5px solid var(--line);font-weight:600;font-size:13px;white-space:nowrap;color:#17151c}
 .kpi b{font:400 21px Jua;margin-right:4px}
-.k1{background:var(--sun)}.k2{background:var(--lime)}.k3{background:var(--sky)}.k4{background:var(--pink)}.k5{background:#fff}
+.k1{background:var(--sun)}.k2{background:var(--lime)}.k3{background:var(--sky)}.k4{background:var(--pink)}.k5{background:#fff}.k6{background:#fee500}
+.tag.kt{background:#fee500;color:#17151c}.tag.gt{background:#dbe8ff;color:#17151c}
+.ext3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:0 0 10px}
+.xr{border:2px solid var(--line);border-radius:14px;padding:10px;background:var(--card);text-decoration:none;color:var(--ink);display:grid;gap:1px;align-content:start}
+.xr b{font:400 15px Jua}.xr .big{font:400 26px/1.1 Jua;color:var(--star)}.xr .sm{font-size:12px;color:var(--mute)}.xr.k{background:#fff8c2;color:#17151c}.xr.k .sm{color:#5b5640}
+@media(max-width:520px){.ext3{grid-template-columns:minmax(0,1fr)}}
 .main{display:grid;grid-template-columns:minmax(0,1fr) 390px;gap:22px;align-items:start}
 .side{display:grid;gap:18px;position:sticky;top:14px;max-height:calc(100vh - 28px);overflow:auto;padding:2px 6px 6px 2px}
 @media(max-width:1020px){.main{grid-template-columns:minmax(0,1fr)}.side{position:static;max-height:none;overflow:visible}}
@@ -122,7 +127,7 @@ ol.top li::before{content:counter(t);font:400 18px Jua;width:30px;height:30px;fl
   <div class="tools">
     <input id="q" type="search" placeholder="🔍 가게·메뉴 검색 (국밥, 돈가스…)" aria-label="검색">
     <select id="sort" aria-label="정렬">
-      <option value="board">보드 순서</option><option value="rating">⭐ 평점순</option>
+      <option value="board">보드 순서</option><option value="kakao">🟡 카카오 평점순</option><option value="rating">⭐ 우리 팀 평점순</option>
       <option value="count">💬 후기 많은 순</option><option value="name">가나다순</option>
     </select>
     <button class="btn ghost sm" id="addBtn" type="button">＋ 맛집 추가</button>
@@ -185,7 +190,7 @@ const BASE=[
 ["우이동 국수집 소담","국수","x","한식",""],["본죽","죽","x","한식",""],["숲오","'땡모닝' 브런치, 에그타르트","x","카페·빵","치즈냥이 상주하는 카페"],
 ["광원담","갈비살","x","한식",""],["마라순코우","마라탕","x","아시안",""],["끼니","김치볶음밥","x","한식",""],
 ["반숙상회","에그타르트, 샌드위치","x","카페·빵","샌드위치 맛집"],["완도식당","백반","x","한식",""],["우리순대국","선지해장국, 제육","x","한식",""],
-["여의봉","짬뽕, 중식","x","중식",""],["삼각산","육회비빔밥","x","한식","간장 베이스"],["미태리","파스타","x","양식",""],
+["예향짬뽕","짬뽕, 중식","x","중식",""],["삼각산","육회비빔밥","x","한식","간장 베이스"],["미태리","파스타","x","양식",""],
 ["교촌치킨","치킨","e","패스트푸드",""],["맘스터치","버거","e","패스트푸드",""],["서브웨이","샌드위치","e","패스트푸드",""],
 ["김밥천국","김밥, 분식","e","분식","배달 가능 905-9955"],["하루한끼","샌드위치","e","카페·빵","샌드위치 맛집! 팀원픽!!"],["신의주순대","순대국","e","한식",""],
 ["베라","아이스크림","e","카페·빵","배스킨라빈스"],["김밥마을","김밥, 분식","e","분식",""],["집밥뚝딱","집밥","e","한식","아이스크림!"],
@@ -194,6 +199,13 @@ const BASE=[
 const CATS=["한식","분식","중식","일식","양식","아시안","카페·빵","패스트푸드"];
 const CE={"한식":"🍚","분식":"🍢","중식":"🥟","일식":"🍣","양식":"🌯","아시안":"🍜","카페·빵":"🥐","패스트푸드":"🍔"};
 const PAY={o:"비플 O",x:"비플 X",e:"그 외"};
+/* 카카오맵 평점 스냅샷 [별점, 후기 수, 장소 id, 카카오 표기명] · 2026-12-04 수집 */
+const ASOF="2026.12.4";
+const KK={"김코수":[5.0,10,562286343],"온담순대국":[5.0,3,1936810843,"온담순대국 백운시장점"],"유부애":[3.3,6,440710026],"도레미분식":[3.6,46,16904785,"도레미즉석떡볶이"],"산책":[3.7,25,16376913],"포36":[4.2,25,1839129416,"포36거리 덕성여대점"],"붕자네":[4.9,14,20621030],"서현칼국시":[4.3,14,768434070],"양국":[3.3,16,480094911],"사리원":[3.5,27,6766569,"사리원돼지국밥 덕성여대점"],"일락식당":[3.9,11,25537368,"일락"],"쎄쎄쎄":[3.5,37,10599081,"쎄쎄"],"곰갈비집":[3.6,5,412611783,"숯불곰갈비집"],"그고깃집":[4.2,6,16060017,"그 고기집"],"황금성":[1.5,133,27467712,"중화요리전문점 황금성"],"엘수에뇨":[4.4,40,722569390],
+"우이동 국수집 소담":[5.0,6,422505577,"우이동국수집소담"],"본죽":[2.8,10,672117412,"본죽&비빔밥cafe 덕성여대점"],"숲오":[4.1,50,1873605515],"마라순코우":[4.3,8,594963766,"마라순코우마라탕전문점"],"반숙상회":[3.7,6,979370193],"완도식당":[5.0,1,409044262,"완도"],"우리순대국":[5.0,14,1467547822],"예향짬뽕":[4.9,14,2043718026],"삼각산":[3.3,3,1510867649,"삼각산숯불생고기"],"미태리":[4.1,7,2015226582,"미태리 덕성여대점"],
+"교촌치킨":[3.1,15,8196566,"교촌치킨 덕성여대점"],"맘스터치":[3.0,26,7860982,"맘스터치 덕성여대점"],"서브웨이":[3.3,778,959529341,"써브웨이 덕성여대점"],"김밥천국":[2.7,7,766492764],"하루한끼":[5.0,2,1665125636],"신의주순대":[2.3,19,1641287298,"신의주찹쌀순대 우이솔밭공원점"],"베라":[3.2,13,2031739885,"배스킨라빈스 덕성여대점"],"김밥마을":[2.3,12,1820643887,"4.19김밥마을"],"치즈밥있슈":[5.0,6,13078515,"치즈밥있슈 덕성여대점"],"그때거기":[5.0,8,277928869],"미미분식":[4.0,10,282536687]};
+const GG={"김코수":[5.0,2],"사리원":[4.2,16,"사리원돼지국밥"]};
+const kk=p=>KK[p.name],kUrl=k=>"https://place.map.kakao.com/"+k[2];
 const LC=["#ff5fa2","#3b8cff","#2fb35a","#ff8a00","#8b5cf6","#00b3b3","#e5484d","#b08900"];
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -214,19 +226,21 @@ function filtered(usePay=true){const k=filt.q.trim().toLowerCase();return all().
 function render(){
   const A=all(),Ss=A.map(p=>stat(p.id)),nR=Ss.reduce((s,x)=>s+x.n,0),rated=Ss.filter(x=>x.n).length;
   const avgAll=nR?Ss.reduce((s,x)=>s+x.avg*x.n,0)/nR:0,nO=A.filter(p=>p.pay==="o").length,nX=A.filter(p=>p.pay==="x").length,nE=A.length-nO-nX,pc=v=>Math.round(v/A.length*100);
-  $("#kpis").innerHTML=`<span class="kpi k1"><b>${A.length}</b>곳 등록</span><span class="kpi k2"><b>${pc(nO)}%</b>비플 O</span><span class="kpi k3"><b>${nR}</b>개 후기</span><span class="kpi k4"><b>${nR?avgAll.toFixed(1):"–"}</b>평균 ★</span><span class="kpi k5"><b>${pc(rated)}%</b>후기 커버리지</span>`;
+  const KL=A.map(kk).filter(Boolean),kAvg=KL.length?(KL.reduce((s,k)=>s+k[0],0)/KL.length).toFixed(1):"–";
+  $("#kpis").innerHTML=`<span class="kpi k1"><b>${A.length}</b>곳 등록</span><span class="kpi k2"><b>${pc(nO)}%</b>비플 O</span><span class="kpi k3"><b>${nR}</b>개 후기</span><span class="kpi k4"><b>${nR?avgAll.toFixed(1):"–"}</b>평균 ★</span><span class="kpi k5"><b>${pc(rated)}%</b>후기 커버리지</span><span class="kpi k6"><b>${kAvg}</b>카카오 평균 ★</span>`;
   const base=filtered(false);
   $("#tabs").innerHTML=[["o","비플페이 O"],["x","비플페이 X"],["e","그 외"],["a","전체"]].map(([k,t])=>`<button class="tab t-${k}" data-pay="${k}" aria-pressed="${filt.pay===k}">${t}<small>${k==="a"?base.length:base.filter(p=>p.pay===k).length}</small></button>`).join("");
   $("#cats").innerHTML=["전체",...CATS].map(c=>`<button class="chip" data-cat="${c}" aria-pressed="${filt.cat===c}">${CE[c]||"✨"} ${c}</button>`).join("");
   const l=filtered(),S=Object.fromEntries(l.map(p=>[p.id,stat(p.id)]));
-  if(filt.sort==="rating")l.sort((a,b)=>S[b.id].avg-S[a.id].avg||S[b.id].n-S[a.id].n);else if(filt.sort==="count")l.sort((a,b)=>S[b.id].n-S[a.id].n);
+  const kv=p=>kk(p)?kk(p)[0]:-1,kn=p=>kk(p)?kk(p)[1]:0;
+  if(filt.sort==="kakao")l.sort((a,b)=>kv(b)-kv(a)||kn(b)-kn(a));else if(filt.sort==="rating")l.sort((a,b)=>S[b.id].avg-S[a.id].avg||S[b.id].n-S[a.id].n);else if(filt.sort==="count")l.sort((a,b)=>S[b.id].n-S[a.id].n);
   else if(filt.sort==="name")l.sort((a,b)=>a.name.localeCompare(b.name,"ko"));else l.sort((a,b)=>a.ord-b.ord);
-  $("#board").innerHTML=l.length?l.map(p=>{const s=S[p.id],e=ext[p.id]||{};const isNew=p.note.startsWith("NEW");
+  $("#board").innerHTML=l.length?l.map(p=>{const s=S[p.id],e=ext[p.id]||{},k=kk(p),g=GG[p.name];const isNew=p.note.startsWith("NEW");
     return `<button class="card" data-open="${esc(p.id)}"><span class="pay p-${p.pay}">${PAY[p.pay]}</span>
     <span class="nm">${esc(p.name)}${isNew?'<span class="new">NEW</span>':""}</span><span class="mn">${CE[p.cat]||""} ${esc(p.menu)}</span>
     ${p.note?`<span class="memo">${esc(p.note.replace(/^NEW! ?/,""))}</span>`:""}
     <span class="row">${s.n?`<span class="stars">★ ${s.avg.toFixed(1)}</span><span class="dim">후기 ${s.n}</span>`:'<span class="dim">첫 별점을 남겨줘!</span>'}
-    ${e.g?`<span class="tag">G ${esc(e.g)}★</span>`:""}${e.nv?`<span class="tag">N 리뷰 ${esc(e.nv)}</span>`:""}</span></button>`}).join(""):'<p class="empty">조건에 맞는 가게가 없어요 🥲</p>';
+    ${k?`<span class="tag kt">카카오 ★${k[0].toFixed(1)} · ${k[1]}건</span>`:""}${e.g?`<span class="tag gt">구글 ★${esc(e.g)}</span>`:g?`<span class="tag gt">구글 ★${g[0].toFixed(1)} · ${g[1]}건</span>`:""}${e.nv?`<span class="tag">N 리뷰 ${esc(e.nv)}</span>`:""}</span></button>`}).join(""):'<p class="empty">조건에 맞는 가게가 없어요 🥲</p>';
   $("#pay").innerHTML=`<div class="stack3"><i style="width:${pc(nO)}%;background:var(--lime)"></i><i style="width:${pc(nX)}%;background:var(--pink)"></i><i style="width:${100-pc(nO)-pc(nX)}%;background:#e4dff0"></i></div>
    <div class="row" style="padding:0"><span class="tag">비플 O ${nO}곳</span><span class="tag">비플 X ${nX}곳</span><span class="tag">그 외 ${nE}곳</span></div>`;
   const cc=CATS.map(c=>[c,A.filter(p=>p.cat===c).length]).sort((a,b)=>b[1]-a[1]),mx=cc[0][1]||1;
@@ -234,9 +248,13 @@ function render(){
   const top=A.map(p=>({p,s:stat(p.id)})).filter(x=>x.s.n).sort((a,b)=>b.s.avg-a.s.avg||b.s.n-a.s.n).slice(0,5);
   $("#top").innerHTML=top.length?`<ol class="top">${top.map(x=>`<li><button class="linkbtn" data-open="${esc(x.p.id)}"><b class="jua" style="font-size:17px">${esc(x.p.name)}</b> <span class="stars">★ ${x.s.avg.toFixed(1)}</span> <span class="dim" style="font-size:12.5px">후기 ${x.s.n} · ${PAY[x.p.pay]}</span></button></li>`).join("")}</ol>`
     :'<p class="empty" style="padding:4px 0">아직 별점이 없어요. 카드를 눌러 첫 별점을 남겨 보세요!</p>';
+  const ktop=A.filter(p=>kk(p)&&kk(p)[1]>=10).sort((a,b)=>kk(b)[0]-kk(a)[0]||kk(b)[1]-kk(a)[1]);
+  $("#top").innerHTML+=`<h3 class="jua" style="font-weight:400;font-size:19px;margin:14px 0 2px">🟡 카카오맵 TOP 5 <span class="dim" style="font:600 12px 'Gothic A1'">후기 10건 이상 · ${ASOF} 기준</span></h3><ol class="top">${ktop.slice(0,5).map(p=>`<li><button class="linkbtn" data-open="${esc(p.id)}"><b class="jua" style="font-size:17px">${esc(p.name)}</b> <span class="stars">★ ${kk(p)[0].toFixed(1)}</span> <span class="dim" style="font-size:12.5px">후기 ${kk(p)[1]}건 · ${PAY[p.pay]}</span></button></li>`).join("")}</ol>`;
+  const kLow=ktop[ktop.length-1],kOtop=ktop.find(p=>p.pay==="o");
   const oCat=CATS.map(c=>[c,A.filter(p=>p.cat===c&&p.pay==="o").length]).sort((a,b)=>b[1]-a[1])[0];
-  $("#ins").innerHTML=[`비플 O ${nO}곳 중 <b>${oCat[0]}</b>이 ${oCat[1]}곳으로 최다`,`양식·아시안은 선택지가 적어요`,
-    rated?`후기 있는 가게 ${rated}곳(${pc(rated)}%). 커버리지가 오를수록 TOP 5가 믿을 만해져요`:`후기가 쌓이면 'TOP 5'가 자동으로 채워져요`].map(t=>`<li>${t}</li>`).join("");
+  $("#ins").innerHTML=[`비플 O ${nO}곳 중 <b>${oCat[0]}</b>이 ${oCat[1]}곳으로 최다`,`양식·아시안은 선택지가 적어요`,kOtop?`카카오 기준 비플 O 1등은 <b>${esc(kOtop.name)}</b>(★${kk(kOtop)[0].toFixed(1)}, 후기 ${kk(kOtop)[1]}건)`:"",
+    kLow?`<b>${esc(kLow.name)}</b>은 카카오 후기 ${kk(kLow)[1]}건에 ★${kk(kLow)[0].toFixed(1)}로 가장 낮아요. 우리 팀 평가와 비교해 보세요`:"",
+    rated?`후기 있는 가게 ${rated}곳(${pc(rated)}%). 커버리지가 오를수록 TOP 5가 믿을 만해져요`:`후기가 쌓이면 'TOP 5'가 자동으로 채워져요`].filter(Boolean).map(t=>`<li>${t}</li>`).join("");
   if(cur&&$("#ov").classList.contains("on"))drawDlg();
   drawShared();
 }
@@ -253,7 +271,8 @@ function drawDlg(fresh){const p=find(cur);if(!p)return closeAll();const s=stat(p
   <h2 id="dName">${esc(p.name)}</h2><div class="row" style="padding:0"><span class="tag">${CE[p.cat]||""} ${esc(p.cat)}</span><span class="dim">${esc(p.menu)}</span></div>
   ${p.note?`<p class="memo" style="font:700 20px Gaegu;color:var(--pink);margin:6px 0 0">${esc(p.note)}</p>`:""}
   <div class="maps">${links(p.name)}</div>
-  <div class="inner"><b class="jua" style="font-size:17px">지도 앱 평점 메모</b> ${e.ts?`<span class="dim" style="font-size:12px">· ${new Date(e.ts).toLocaleDateString("ko-KR")} 기록</span>`:""}
+  ${extBlock(p)}
+  <div class="inner"><b class="jua" style="font-size:17px">구글·네이버 평점 메모</b> ${e.ts?`<span class="dim" style="font-size:12px">· ${new Date(e.ts).toLocaleDateString("ko-KR")} 기록</span>`:""}
    <p class="easy" style="margin:2px 0 6px">💡 쉽게 말해: 지도 앱에서 본 숫자를 적어 두면 팀 모두가 카드에서 바로 봐요.</p>
    <div class="f2"><label class="dim" style="font-size:12.5px;display:grid;gap:3px">구글 별점<input id="eG" inputmode="decimal" placeholder="예: 4.3" value="${esc(e.g||"")}" ${ro?"disabled":""}></label>
    <label class="dim" style="font-size:12.5px;display:grid;gap:3px">네이버 방문자 리뷰 수<input id="eN" inputmode="numeric" placeholder="예: 312" value="${esc(e.nv||"")}" ${ro?"disabled":""}></label></div>
@@ -266,6 +285,13 @@ function drawDlg(fresh){const p=find(cur);if(!p)return closeAll();const s=stat(p
    <div class="hdr-btns"><button class="btn pink" data-saverv>${m.r?"후기 수정":"후기 남기기"}</button>${m.r?'<button class="btn ghost sm" data-delrv>내 후기 삭제</button>':""}<span id="rmsg" class="dim"></span></div></div>`}
   ${s.rs.length?s.rs.map(r=>`<div class="rv"><span class="who">${esc(r.nick)}</span> <span class="stars">${starTxt(r.r)}</span> <span class="dim" style="font-size:12px">${r.ts?new Date(r.ts).toLocaleDateString("ko-KR"):""}</span>${r.t?`<div>${esc(r.t)}</div>`:""}</div>`).join(""):'<p class="empty">첫 후기의 주인공이 되어 주세요 ✨</p>'}`;
 }
+function extBlock(p){const k=kk(p),g=GG[p.name],e=ext[p.id]||{};
+  const kq="https://map.kakao.com/?q="+encodeURIComponent("솔밭공원역 "+p.name);
+  return `<div class="ext3">
+  <a class="xr k" href="${k?kUrl(k)+"#review":kq}" target="_blank" rel="noopener"><b>카카오맵</b>${k?`<span class="big">★ ${k[0].toFixed(1)}</span><span class="sm">후기 ${k[1]}건 · 후기 읽으러 가기 →</span>${k[3]?`<span class="sm">표기명: ${esc(k[3])}</span>`:""}`:`<span class="sm">자동으로 찾지 못했어요 · 직접 검색 →</span>`}</a>
+  <div class="xr"><b>구글지도</b>${e.g?`<span class="big">★ ${esc(e.g)}</span><span class="sm">팀원 메모</span>`:g?`<span class="big">★ ${g[0].toFixed(1)}</span><span class="sm">리뷰 ${g[1]}건${g[2]?` · ${esc(g[2])}`:""}</span>`:`<span class="sm">등록된 평점이 거의 없어요. 확인하면 아래에 적어 주세요</span>`}</div>
+  <div class="xr"><b>네이버지도</b>${e.nv?`<span class="big" style="font-size:22px">${esc(e.nv)}</span><span class="sm">방문자 리뷰 수 · 팀원 메모</span>`:`<span class="sm">위 네이버지도 버튼으로 확인 후 아래에 적어 주세요</span>`}</div></div>
+  <p class="easy" style="margin:-4px 0 10px">💡 쉽게 말해: 카카오·구글 숫자는 ${ASOF}에 모은 값이에요. 노란 카카오맵 칸을 누르면 최신 후기를 바로 읽을 수 있어요.</p>`}
 async function saveMine(body){if(mode==="db")await db.doc("reviews/"+myId).set(body);else{const o=lsLoad();o.me=body;lsSave(o)}reviews[myId]=body;render()}
 async function saveReview(del){const msg=$("#rmsg");if(!del&&!pick){msg.textContent="별점을 먼저 골라 주세요!";return}
   const mine=JSON.parse(JSON.stringify(reviews[myId]||{items:{}}));mine.items=mine.items||{};mine.nick=($("#rN").value||"").trim().slice(0,12)||"익명";
