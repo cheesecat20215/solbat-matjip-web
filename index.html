@@ -31,7 +31,8 @@ h1 .hl{background:linear-gradient(transparent 58%,var(--lime) 58%);padding:0 4px
 .kpi b{font:400 21px Jua;margin-right:4px}
 .k1{background:var(--sun)}.k2{background:var(--lime)}.k3{background:var(--sky)}.k4{background:var(--pink)}.k5{background:#fff}.k6{background:#fee500}
 #status{font-size:12.5px;color:var(--mute);margin:0 0 10px}
-.fblink{display:inline-block;margin-top:8px;font:600 13px "Gothic A1";color:#17151c;text-decoration:none;background:var(--sun);border:2px solid var(--line);border-radius:999px;padding:5px 12px;box-shadow:2px 2px 0 var(--line)}.fblink:hover{transform:translate(-1px,-1px);box-shadow:3px 3px 0 var(--line)}
+.fblink{display:flex;width:fit-content;align-items:center;gap:6px;margin-top:12px;font:400 19px/1.2 Jua,sans-serif;color:#17151c;text-decoration:none;background:var(--sun);border:2.5px solid var(--line);border-radius:999px;padding:9px 20px;box-shadow:3px 3px 0 var(--line);transition:transform .1s,box-shadow .1s}.fblink:hover{transform:translate(-2px,-2px);box-shadow:5px 5px 0 var(--line)}
+@media(prefers-reduced-motion:reduce){.fblink,.fblink:hover{transition:none;transform:none}}
 .feed{margin:0 0 14px}.feed .fh{display:flex;align-items:center;gap:10px;margin:0 0 8px}.feed h2{font:400 22px/1.1 Jua;margin:0}.feed h2 small{font:700 13px "Gothic A1";color:var(--mute);margin-left:4px}
 .feed .fl{display:flex;gap:10px;overflow-x:auto;padding:2px 4px 10px 2px;scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch}.feed.all .fl{flex-wrap:wrap;overflow:visible}
 .fi{flex:0 0 250px;max-width:100%;scroll-snap-align:start;text-align:left;background:var(--card);color:var(--ink);border:2.5px solid var(--line);border-radius:16px;padding:10px 12px;cursor:pointer;display:grid;gap:4px;align-content:start;box-shadow:3px 3px 0 var(--line);font:inherit}
@@ -139,6 +140,8 @@ ol.top li::before{content:counter(t);font:400 18px Jua;width:30px;height:30px;fl
 </head>
 <body>
 <div class="wrap">
+<div class="main">
+<main>
 <header>
   <div>
     <h1>솔밭공원역 <span class="hl">맛집 LIST</span></h1>
@@ -150,8 +153,6 @@ ol.top li::before{content:counter(t);font:400 18px Jua;width:30px;height:30px;fl
 <p id="status">불러오는 중…</p>
 <section class="feed" id="feed" aria-label="최근 후기"></section>
 
-<div class="main">
-<main>
   <div class="tabs" id="tabs" role="group" aria-label="비플페이"></div>
   <div class="tools">
     <input id="q" type="search" placeholder="🔍 가게·메뉴 검색 (국밥, 돈가스…)" aria-label="검색">
