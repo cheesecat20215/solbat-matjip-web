@@ -245,6 +245,33 @@ let reviews={},ext={},extra=[],lastLadder=null,filt={q:"",cat:"전체",pay:"o",s
 const LS="solbat-matjip-v1";
 function lsLoad(){try{return JSON.parse(localStorage.getItem(LS))||{}}catch(e){return{}}}
 function lsSave(o){try{localStorage.setItem(LS,JSON.stringify(o))}catch(e){}}
+/* ---------- Supabase (일반 웹 버전 공유 저장소) ---------- */
+/* 💡 쉽게 말해: 아래 두 값을 채우면 웹 주소에서도 팀원끼리 후기가 공유돼요. 비우면 기기 저장으로 동작해요. */
+const SB={url:"https://wduydlqlnbwqsaspkaum.supabase.co",key:"sb_publishable_BRz_lbOB1-_jO06q7MZFxg_bRz3mPzK"};
+let SBDEV=null,sbBusy=false;
+function sbDev(){const K="solbat-sb-dev";let d=null;try{d=JSON.parse(localStorage.getItem(K))}catch(e){}
+  if(!d||!/^[A-Za-z0-9-]{8,40}$/.test(d.uid||"")||typeof d.secret!=="string"||d.secret.length<16){
+    const u=()=>crypto.randomUUID?crypto.randomUUID():Array.from(crypto.getRandomValues(new Uint8Array(16)),b=>b.toString(16).padStart(2,"0")).join("");
+    d={uid:u(),secret:u()+u()};try{localStorage.setItem(K,JSON.stringify(d))}catch(e){}}
+  return d}
+async function sb(path,opt={}){const h={apikey:SB.key,"Content-Type":"application/json"};if(SB.key.startsWith("eyJ"))h.Authorization="Bearer "+SB.key;
+  const ctl=new AbortController(),t=setTimeout(()=>ctl.abort(),12000);
+  try{const r=await fetch(SB.url.replace(/\/+$/,"")+"/rest/v1/"+path,{...opt,headers:h,signal:ctl.signal,cache:"no-store"});
+    if(!r.ok){const e=new Error("sb "+r.status);e.status=r.status;throw e}const tx=await r.text();return tx?JSON.parse(tx):null}
+  finally{clearTimeout(t)}}
+const rpc=(f,a)=>sb("rpc/"+f,{method:"POST",body:JSON.stringify(a)});
+async function sbPull(first){if(sbBusy)return;sbBusy=true;try{
+  const [rv,ex,pl,ld]=await Promise.all([sb("reviews?select=uid,body"),sb("ext?select=pid,body"),sb("places?select=id,body&order=created_at"),sb("ladder?select=body&id=eq.last")]);
+  const r={};(rv||[]).forEach(x=>{r[x.uid]=x.body});reviews=cleanReviews(r);
+  const e={};(ex||[]).forEach(x=>{const v=x.body||{};e[x.pid]={g:String(v.g||"").slice(0,4),nv:String(v.nv||"").slice(0,8),ts:+v.ts||0}});ext=e;
+  extra=(pl||[]).map(x=>cleanPlace(x.id,x.body)).filter(Boolean);
+  lastLadder=ld&&ld[0]&&ld[0].body&&Array.isArray(ld[0].body.res)?ld[0].body:null;
+  $("#status").textContent="✅ 팀원들과 공유 중 (웹 버전) · 카드를 눌러 별점·후기를 남겨 보세요";render()}
+  catch(err){if(first){mode="local";return localMode("공유 서버에 연결하지 못했어요.")}$("#status").textContent="⚠️ 공유 서버 연결이 잠시 불안정해요. 자동으로 다시 시도할게요."}
+  finally{sbBusy=false}}
+async function sbMode(){mode="sb";SBDEV=sbDev();myId=SBDEV.uid;$("#status").textContent="팀 데이터를 불러오는 중…";await sbPull(true);if(mode!=="sb")return;
+  setInterval(()=>{if(!document.hidden&&!saving)sbPull()},20000);
+  document.addEventListener("visibilitychange",()=>{if(!document.hidden&&mode==="sb")sbPull()})}
 const board=()=>BASE.concat(extra.map((p,i)=>({...p,ord:1000+i,src:"b"})));
 const everything=()=>board().concat(NEAR);
 let byId=new Map();function reindex(){byId=new Map(everything().map(p=>[p.id,p]))}
@@ -368,7 +395,7 @@ function drawDlg(fresh){const p=find(cur);if(!p)return closeAll();const s=stat(p
   ${list.length?list.map(r=>`<div class="rv"><span class="who">${esc(r.nm)}</span>${r.g?`<span class="gtag g${r.g}">${r.g}조${r.kind==="g"?" 대표":""}</span>`:""} <span class="stars">${starTxt(r.r)}</span> <span class="dim" style="font-size:12px">${r.ts?new Date(r.ts).toLocaleDateString("ko-KR"):""}</span>${r.t?`<div>${esc(r.t)}</div>`:""}</div>`).join(""):`<p class="empty">${s.n?"이 조건의 후기가 없어요.":"첫 후기의 주인공이 되어 주세요 ✨"}</p>`}`;
 }
 let saving=false;
-async function saveMine(body){if(mode==="db")await db.doc("reviews/"+myId).set(body);else{const o=lsLoad();o.me=body;lsSave(o)}reviews[myId]=body;render()}
+async function saveMine(body){if(mode==="db")await db.doc("reviews/"+myId).set(body);else if(mode==="sb")await rpc("save_review",{p_uid:myId,p_secret:SBDEV.secret,p_body:body});else{const o=lsLoad();o.me=body;lsSave(o)}reviews[myId]=body;render()}
 async function saveReview(del){const msg=$("#rmsg");if(saving)return;
   if(rvKind==="g"&&!rvGroup){msg.textContent="조를 먼저 골라 주세요!";return}
   if(!del&&!pick){msg.textContent="별점을 먼저 골라 주세요!";return}
@@ -380,7 +407,7 @@ async function saveReview(del){const msg=$("#rmsg");if(saving)return;
   catch(e){if(e&&e.code==="invalid_argument")canWrite=false;msg.textContent=!canWrite?"저장 권한이 없어요.":e&&e.code==="quota_exceeded"?"저장 공간이 가득 찼어요. 소유자에게 알려 주세요.":"저장하지 못했어요. 잠시 후 다시 시도해 주세요."}
   finally{saving=false}}
 async function saveExt(){const g=$("#eG").value.trim(),nv=$("#eN").value.trim().replace(/[^\d,]/g,"").slice(0,8);const gv=g&&!isNaN(+g)&&+g>=0&&+g<=5?(+g).toFixed(1):"";const body={g:gv,nv,ts:Date.now()};
-  try{if(mode==="db")await db.doc("ext/"+cur).set(body);else{const o=lsLoad();o.ext=o.ext||{};o.ext[cur]=body;lsSave(o)}ext[cur]=body;render();const m=$("#emsg");if(m)m.textContent="저장했어요"}catch(e){const m=$("#emsg");if(m)m.textContent="저장하지 못했어요"}}
+  try{if(mode==="db")await db.doc("ext/"+cur).set(body);else if(mode==="sb")await rpc("save_ext",{p_pid:cur,p_body:body});else{const o=lsLoad();o.ext=o.ext||{};o.ext[cur]=body;lsSave(o)}ext[cur]=body;render();const m=$("#emsg");if(m)m.textContent="저장했어요"}catch(e){const m=$("#emsg");if(m)m.textContent="저장하지 못했어요"}}
 
 /* ---------- 사다리 ---------- */
 let lad=null;const LEV=9;
@@ -409,9 +436,9 @@ function runLadder(){if(!lad||lad.nm.join("|")!==names().join("|"))makeLadder();
   lad.done=true;lad.anim=!matchMedia("(prefers-reduced-motion: reduce)").matches;drawLadder();
   lad.res=lad.nm.map((nm,i)=>[nm,lad.out[trace(i).end],i]);
   $("#lres").innerHTML=lad.res.map(([nm,o,i])=>`<button type="button" ${o.id?`data-open="${esc(o.id)}"`:""}><span style="color:${LC[i]}">${esc(nm)}</span><b>${esc(o.name)} ${o.id?"→":""}</b></button>`).join("");
-  $("#lShare").hidden=!(mode==="db"&&canWrite&&myId)}
+  $("#lShare").hidden=!((mode==="db"||mode==="sb")&&canWrite&&myId)}
 async function shareLadder(){if(!lad||!lad.res)return;const body={res:lad.res.map(([n,o])=>({n:String(n).slice(0,12),o:String(o.name).slice(0,30)})),ts:Date.now()};
-  try{await db.doc("ladder/last").set(body);lastLadder=body;drawShared();$("#lShare").textContent="공유 완료 ✓"}catch(e){$("#lShare").textContent="공유 실패"}}
+  try{if(mode==="sb")await rpc("save_ladder",{p_body:body});else await db.doc("ladder/last").set(body);lastLadder=body;drawShared();$("#lShare").textContent="공유 완료 ✓"}catch(e){$("#lShare").textContent="공유 실패"}}
 function drawShared(){const el=$("#lshared");if(!lastLadder||!Array.isArray(lastLadder.res)){el.hidden=true;return}el.hidden=false;
   el.innerHTML=`<b class="jua" style="font-size:15px">📌 팀에 공유된 최근 결과</b> <span class="dim">${new Date(+lastLadder.ts||0).toLocaleString("ko-KR",{month:"numeric",day:"numeric",hour:"2-digit",minute:"2-digit"})}</span><br>`+
   lastLadder.res.slice(0,8).map(r=>`${esc(String(r&&r.n||""))} → <b>${esc(String(r&&r.o||""))}</b>`).join(" · ")}
@@ -440,7 +467,7 @@ $("#aCat").innerHTML=CATS.map(c=>`<option>${c}</option>`).join("");
 $("#addf").addEventListener("submit",async e=>{e.preventDefault();const name=$("#aName").value.trim();if(!name)return;
   if(board().some(p=>norm(p.name)===norm(name))){$("#addmsg").textContent="이미 보드에 있는 가게예요.";return}
   const id="p"+Date.now().toString(36),body={name:name.slice(0,30),menu:$("#aMenu").value.trim().slice(0,40),pay:$("#aPay").value,cat:$("#aCat").value,note:$("#aNote").value.trim().slice(0,60),ts:Date.now()};
-  try{if(mode==="db")await db.collection("places").doc(id).set(body);else{const o=lsLoad();o.places=(o.places||[]).concat({id,...body});lsSave(o)}
+  try{if(mode==="db")await db.collection("places").doc(id).set(body);else if(mode==="sb")await rpc("add_place",{p_id:id,p_body:body});else{const o=lsLoad();o.places=(o.places||[]).concat({id,...body});lsSave(o)}
     extra=extra.filter(p=>p.id!==id).concat(cleanPlace(id,body));$("#addmsg").textContent=`'${name}' 추가 완료! 🎉`;e.target.reset();render()}catch(err){$("#addmsg").textContent="추가하지 못했어요 (권한 또는 연결 문제)."}});
 
 function cleanPlace(id,d){if(!d||typeof d.name!=="string"||!d.name.trim())return null;return{id:String(id),name:String(d.name).slice(0,30),menu:String(d.menu||"").slice(0,40),pay:["o","x","e"].includes(d.pay)?d.pay:"e",cat:CATS.includes(d.cat)?d.cat:"한식",note:String(d.note||"").slice(0,60),ts:+d.ts||0}}
@@ -450,7 +477,7 @@ function localMode(why){mode="local";myId="me";const o=lsLoad();reviews=cleanRev
 
 render();makeLadder();
 (async()=>{
-  if(!window.claude||typeof claude.use!=="function")return localMode("🌐 일반 웹 버전이에요.");
+  if(!window.claude||typeof claude.use!=="function")return SB.url&&SB.key?sbMode():localMode("🌐 일반 웹 버전이에요.");
   try{db=await claude.use("db")}catch(e){db=null}
   if(!db)return localMode("로그인하지 않았거나 공유 저장소를 쓸 수 없어요.");
   mode="db";let user=null;try{user=await claude.use("user");myId=user?await user.id():null}catch(e){myId=null}
