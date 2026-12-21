@@ -7,138 +7,159 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Jua&family=Gaegu:wght@700&family=Gothic+A1:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
-/* VOICE: 팀 단톡방 같은 발랄함 — 스티커, 굵은 외곽선, 톡톡 튀는 색. 정보는 또렷하게.
-   IDEA: 다이어리 꾸미기 스티커 도감. 가게 하나하나가 외곽선 두른 스티커 카드, 맨 앞엔 '랜덤 뽑기' 스티커.
-   PICTURE: 스티커 카드 보드(왼쪽) + 점심 장소 사다리·조별 현황(오른쪽)이 한 화면에.
-   COLOUR and TYPE: 버터 크림 바탕, 라임(비플 O)·핫핑크(비플 X)·스카이블루, 검은 외곽선+오프셋 그림자. Jua 제목, Gothic A1 본문.
+/* VOICE: 맑은 날 하늘 같은 팀 점심 보드 — 말랑하고 가볍게, 정보는 또렷하게.
+   IDEA: 하늘에 둥실 떠 있는 구름 카드. 가게 하나하나가 구름 조각, 맨 위엔 노을빛 '랜덤 뽑기' 구름.
+   PICTURE: 구름 카드 보드(왼쪽) + 사다리·TOP5·조별 현황(오른쪽)이 한 화면에, 뒤로 구름이 천천히 흘러감.
+   COLOUR and TYPE: 하늘색 그라데이션 바탕, 반투명 흰 구름 카드, 파스텔 민트(비플 O)·피치(비플 X)·라벤더(그 외)·하늘(근처 비플). Jua 제목, Gothic A1 본문.
    LAYOUT: 한 페이지 — 헤더+KPI → [탭·랜덤카드·보드 | 사다리·TOP5·조별·통계], 상세·추가는 팝업. */
 :root{color-scheme:light dark;
---bg:light-dark(#fff7e0,#141318);--card:light-dark(#ffffff,#1f1e26);--ink:light-dark(#17151c,#f3f0ff);--mute:light-dark(#6b6570,#aaa4b4);
---line:light-dark(#17151c,#f3f0ff);--lime:#c8f23a;--pink:#ff5fa2;--sky:#5fb8ff;--sun:#ffd23f;--soft:light-dark(#fff0c2,#2a2833);--star:#ffb400}
+--bg:light-dark(#e3f2ff,#0e1730);--card:light-dark(rgba(255,255,255,.78),rgba(28,40,72,.72));--solid:light-dark(#fff,#1a2646);
+--ink:light-dark(#22344f,#e8f0ff);--mute:light-dark(#62789a,#9fb2d2);--line:light-dark(rgba(255,255,255,.95),rgba(160,190,240,.22));
+--edge:light-dark(rgba(120,170,225,.38),rgba(160,190,240,.3));--lime:#bdebd6;--pink:#ffcfd8;--sky:#c4e3ff;--sun:#fff0b3;--lav:#e4ddfa;
+--soft:light-dark(#eef7ff,#18244a);--star:#ffae3d;--memo:light-dark(#6f7fe0,#aab6ff);--blue:#4f9ff0;--blue2:#7cc4ff;
+--sh:0 10px 28px light-dark(rgba(80,140,210,.16),rgba(0,0,0,.35)),0 2px 6px light-dark(rgba(80,140,210,.10),rgba(0,0,0,.25));
+--sh2:0 16px 38px light-dark(rgba(80,140,210,.24),rgba(0,0,0,.45)),0 3px 8px light-dark(rgba(80,140,210,.12),rgba(0,0,0,.3))}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
-body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "Gothic A1",system-ui,sans-serif;overflow-x:clip;
-background-image:radial-gradient(light-dark(#f1e3b6,#24222c) 1.2px,transparent 1.2px);background-size:18px 18px}
-.wrap{max-width:1360px;margin:0 auto;padding:clamp(14px,2.4vw,28px) max(3vw,12px) 40px}
+html{scroll-behavior:smooth}
+body{margin:0;min-height:100dvh;color:var(--ink);font:15px/1.55 "Gothic A1",system-ui,sans-serif;overflow-x:clip;
+background:linear-gradient(180deg,light-dark(#a9d8ff,#0b1328) 0%,light-dark(#d4ecff,#142146) 38%,light-dark(#f2f9ff,#1b2a55) 100%) fixed var(--bg)}
+/* 흘러가는 구름 */
+.sky{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
+.cl{position:absolute;left:-30vw;width:var(--w,260px);aspect-ratio:2/1;opacity:.9;filter:drop-shadow(0 8px 16px rgba(90,150,215,.18));
+background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 100'%3E%3Cg fill='white'%3E%3Ccircle cx='58' cy='62' r='30'/%3E%3Ccircle cx='96' cy='46' r='38'/%3E%3Ccircle cx='140' cy='60' r='30'/%3E%3Crect x='30' y='58' width='142' height='36' rx='18'/%3E%3C/g%3E%3C/svg%3E") center/contain no-repeat;
+animation:drift var(--d,140s) linear infinite;animation-delay:var(--dl,0s)}
+@media(prefers-color-scheme:dark){.cl{opacity:.1}}:root[data-theme=dark] .cl{opacity:.1}
+@keyframes drift{from{transform:translateX(0)}to{transform:translateX(160vw)}}
+.wrap{position:relative;z-index:1;max-width:1360px;margin:0 auto;padding:clamp(16px,2.6vw,32px) max(3vw,12px) 48px}
 .jua{font-family:Jua,"Gothic A1",sans-serif;font-weight:400}
-.stk{background:var(--card);border:2.5px solid var(--line);border-radius:18px;box-shadow:4px 4px 0 var(--line)}
-header{display:flex;flex-wrap:wrap;gap:14px 24px;align-items:flex-end;justify-content:space-between;margin-bottom:12px}
-h1{font:400 clamp(34px,5.4vw,52px)/1.02 Jua,sans-serif;margin:0;letter-spacing:-.5px}
-h1 .hl{background:linear-gradient(transparent 58%,var(--lime) 58%);padding:0 4px}
-.tagline{font:700 20px/1.2 Gaegu,cursive;color:var(--pink);margin:4px 0 0;transform:rotate(-1.5deg);display:inline-block}
+.stk{background:var(--card);border:1.5px solid var(--line);border-radius:28px;box-shadow:var(--sh);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+header{display:flex;flex-wrap:wrap;gap:14px 24px;align-items:flex-end;justify-content:space-between;margin-bottom:14px}
+h1{font:400 clamp(34px,5.4vw,54px)/1.04 Jua,sans-serif;margin:0;letter-spacing:-.5px;text-wrap:balance}
+h1 .hl{background:linear-gradient(transparent 60%,light-dark(#fff,rgba(124,196,255,.35)) 60%);padding:0 6px;border-radius:6px;color:light-dark(#2f7fd6,#9fd2ff)}
+.tagline{font:700 20px/1.2 Gaegu,cursive;color:var(--memo);margin:6px 0 0;display:inline-block}
 .kpis{display:flex;flex-wrap:wrap;gap:8px}
-.kpi{padding:7px 14px;border-radius:999px;border:2.5px solid var(--line);font-weight:600;font-size:13px;white-space:nowrap;color:#17151c}
-.kpi b{font:400 21px Jua;margin-right:4px}
-.k1{background:var(--sun)}.k2{background:var(--lime)}.k3{background:var(--sky)}.k4{background:var(--pink)}.k5{background:#fff}.k6{background:#fee500}
-#status{font-size:12.5px;color:var(--mute);margin:0 0 10px}
-.fblink{display:flex;width:fit-content;align-items:center;gap:6px;margin-top:12px;font:400 19px/1.2 Jua,sans-serif;color:#17151c;text-decoration:none;background:var(--sun);border:2.5px solid var(--line);border-radius:999px;padding:9px 20px;box-shadow:3px 3px 0 var(--line);transition:transform .1s,box-shadow .1s}.fblink:hover{transform:translate(-2px,-2px);box-shadow:5px 5px 0 var(--line)}
+.kpi{padding:8px 15px;border-radius:999px;border:1.5px solid var(--line);font-weight:600;font-size:13px;white-space:nowrap;color:#22344f;box-shadow:var(--sh)}
+.kpi b{font:400 21px Jua;margin-right:4px;font-variant-numeric:tabular-nums}
+.k1{background:var(--sun)}.k2{background:var(--lime)}.k3{background:var(--sky)}.k4{background:var(--pink)}.k5{background:#fff}.k6{background:#fff6a8}
+#status{font-size:12.5px;color:var(--mute);margin:0 0 12px}
+.fblink{display:flex;width:fit-content;align-items:center;gap:6px;margin-top:14px;font:400 19px/1.2 Jua,sans-serif;color:#fff;text-decoration:none;background:linear-gradient(135deg,var(--blue),var(--blue2));border:1.5px solid rgba(255,255,255,.7);border-radius:999px;padding:10px 22px;box-shadow:var(--sh);transition:transform .2s,box-shadow .2s}
+.fblink:hover{transform:translateY(-2px);box-shadow:var(--sh2)}
 @media(prefers-reduced-motion:reduce){.fblink,.fblink:hover{transition:none;transform:none}}
-.feed{margin:0 0 14px}.feed .fh{display:flex;align-items:center;gap:10px;margin:0 0 8px}.feed h2{font:400 22px/1.1 Jua;margin:0}.feed h2 small{font:700 13px "Gothic A1";color:var(--mute);margin-left:4px}
-.feed .fl{display:flex;gap:10px;overflow-x:auto;padding:2px 4px 10px 2px;scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch}.feed.all .fl{flex-wrap:wrap;overflow:visible}
-.fi{flex:0 0 250px;max-width:100%;scroll-snap-align:start;text-align:left;background:var(--card);color:var(--ink);border:2.5px solid var(--line);border-radius:16px;padding:10px 12px;cursor:pointer;display:grid;gap:4px;align-content:start;box-shadow:3px 3px 0 var(--line);font:inherit}
-.fi:hover{transform:translate(-1px,-1px);box-shadow:4px 4px 0 var(--line)}.fi .t{font-size:13.5px;line-height:1.4;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
-.card .said{font-size:12.5px;color:var(--mute);line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
+.feed{margin:0 0 16px}.feed .fh{display:flex;align-items:center;gap:10px;margin:0 0 8px}.feed h2{font:400 22px/1.1 Jua;margin:0}.feed h2 small{font:700 13px "Gothic A1";color:var(--mute);margin-left:4px}
+.feed .fl{display:flex;gap:12px;overflow-x:auto;padding:4px 6px 14px 2px;scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch}.feed.all .fl{flex-wrap:wrap;overflow:visible}
+.fi{flex:0 0 250px;max-width:100%;scroll-snap-align:start;text-align:left;background:var(--card);color:var(--ink);border:1.5px solid var(--line);border-radius:22px;padding:11px 14px;cursor:pointer;display:grid;gap:4px;align-content:start;box-shadow:var(--sh);font:inherit;transition:transform .2s,box-shadow .2s}
+.fi:hover{transform:translateY(-3px);box-shadow:var(--sh2)}.fi .t{font-size:13.5px;line-height:1.45;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
+.card .said{font-size:12.5px;color:var(--mute);line-height:1.4;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
 @media(prefers-reduced-motion:reduce){.fi:hover{transform:none}}
-.main{display:grid;grid-template-columns:minmax(0,1fr) 390px;gap:22px;align-items:start}
-.side{display:grid;gap:18px;position:sticky;top:14px;max-height:calc(100vh - 28px);overflow:auto;padding:2px 6px 6px 2px}
+.main{display:grid;grid-template-columns:minmax(0,1fr) 390px;gap:24px;align-items:start}
+.side{display:grid;gap:18px;position:sticky;top:14px;max-height:calc(100dvh - 28px);overflow:auto;padding:4px 8px 10px 4px;scrollbar-width:thin}
 @media(max-width:1020px){.main{grid-template-columns:minmax(0,1fr)}.side{position:static;max-height:none;overflow:visible}}
 .tabs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}
-.tab{font:400 18px Jua;border:2.5px solid var(--line);border-radius:999px;padding:6px 16px;min-height:44px;background:var(--card);color:var(--ink);cursor:pointer;box-shadow:3px 3px 0 var(--line)}
-.tab[aria-pressed=true]{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--line);color:#17151c}
-.tab.t-o[aria-pressed=true]{background:var(--lime)}.tab.t-x[aria-pressed=true]{background:var(--pink)}.tab.t-e[aria-pressed=true]{background:#d9d4e3}.tab.t-a[aria-pressed=true]{background:var(--sun)}.tab.t-n[aria-pressed=true]{background:var(--sky)}
+.tab{font:400 18px Jua;border:1.5px solid var(--line);border-radius:999px;padding:6px 16px;min-height:44px;background:var(--card);color:var(--ink);cursor:pointer;box-shadow:var(--sh);transition:transform .2s,background .2s}
+.tab:hover{transform:translateY(-2px)}
+.tab[aria-pressed=true]{color:#22344f;box-shadow:inset 0 0 0 2px light-dark(rgba(79,159,240,.45),rgba(160,200,255,.6)),var(--sh)}
+.tab.t-o[aria-pressed=true]{background:var(--lime)}.tab.t-x[aria-pressed=true]{background:var(--pink)}.tab.t-e[aria-pressed=true]{background:var(--lav)}.tab.t-a[aria-pressed=true]{background:var(--sun)}.tab.t-n[aria-pressed=true]{background:var(--sky)}
 .tab small{font:600 12px "Gothic A1";opacity:.75;margin-left:3px}
 .tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px}
 input,select,textarea,button{font:inherit;font-size:16px;color:inherit}
-input,select,textarea{background:var(--card);border:2px solid var(--line);border-radius:12px;padding:8px 12px;min-height:44px}
+input,select,textarea{background:var(--solid);border:1.5px solid var(--edge);border-radius:16px;padding:8px 13px;min-height:44px;color:var(--ink)}
+input:focus,select:focus,textarea:focus{border-color:var(--blue)}
 #q{flex:1 1 220px}
-.chips{display:flex;gap:6px;overflow-x:auto;padding:2px 2px 8px;scrollbar-width:thin}
-.chip{flex:none;border:2px solid var(--line);background:var(--card);border-radius:999px;padding:4px 12px;min-height:38px;cursor:pointer;font-size:14px;font-weight:600;color:var(--ink)}
-.chip[aria-pressed=true]{background:var(--ink);color:var(--bg)}
-:focus-visible{outline:3px solid var(--sky)!important;outline-offset:2px}
-.note{font-size:13px;background:var(--soft);border-radius:12px;padding:8px 12px;margin:0 0 10px}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(205px,1fr));gap:14px;padding:4px 4px 8px 2px}
-.card{position:relative;text-align:left;background:var(--card);color:var(--ink);border:2.5px solid var(--line);border-radius:18px;padding:12px 14px;cursor:pointer;
-box-shadow:4px 4px 0 var(--line);transition:transform .12s,box-shadow .12s;display:flex;flex-direction:column;gap:3px}
-.card:hover{transform:translate(-2px,-2px) rotate(-.6deg);box-shadow:6px 6px 0 var(--line)}
-.card .nm{font:400 20px/1.15 Jua;padding-right:58px}.card .mn{color:var(--mute);font-size:13.5px}
-.card .memo{font:700 17px/1.15 Gaegu,cursive;color:var(--pink)}
-.pay{position:absolute;top:-10px;right:10px;font:400 13px Jua;border:2px solid var(--line);border-radius:999px;padding:2px 9px;color:#17151c;transform:rotate(4deg)}
-.p-o{background:var(--lime)}.p-x{background:var(--pink)}.p-e{background:#e4dff0}.p-n{background:var(--sky)}
-.new{font:400 12px Jua;background:var(--sun);color:#17151c;border:2px solid var(--line);border-radius:6px;padding:0 5px;margin-left:4px;vertical-align:3px}
+.chips{display:flex;gap:6px;overflow-x:auto;padding:2px 2px 10px;scrollbar-width:thin}
+.chip{flex:none;border:1.5px solid var(--line);background:var(--card);border-radius:999px;padding:4px 13px;min-height:38px;cursor:pointer;font-size:14px;font-weight:600;color:var(--ink);transition:background .2s}
+.chip[aria-pressed=true]{background:var(--blue);color:#fff;border-color:transparent}
+:focus-visible{outline:3px solid var(--blue)!important;outline-offset:2px}
+.note{font-size:13px;background:var(--card);border:1.5px solid var(--line);border-radius:18px;padding:9px 14px;margin:0 0 12px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:16px;padding:12px 4px 8px 2px}
+.card{position:relative;text-align:left;background:var(--card);color:var(--ink);border:1.5px solid var(--line);border-radius:28px 28px 28px 10px;padding:14px 16px;cursor:pointer;
+box-shadow:var(--sh);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);transition:transform .25s cubic-bezier(.3,1.4,.5,1),box-shadow .25s;display:flex;flex-direction:column;gap:3px}
+.card:hover{transform:translateY(-4px);box-shadow:var(--sh2)}
+.card:active{transform:translateY(-1px) scale(.99)}
+.card .nm{font:400 20px/1.15 Jua;padding-right:62px}.card .mn{color:var(--mute);font-size:13.5px}
+.card .memo{font:700 17px/1.15 Gaegu,cursive;color:var(--memo)}
+.pay{position:absolute;top:-11px;right:12px;font:400 13px Jua;border:1.5px solid #fff;border-radius:999px;padding:2px 10px;color:#22344f;box-shadow:0 4px 10px rgba(80,140,210,.2)}
+.p-o{background:var(--lime)}.p-x{background:var(--pink)}.p-e{background:var(--lav)}.p-n{background:var(--sky)}.p-q{background:#eef1f6}
+.new{font:400 12px Jua;background:var(--sun);color:#22344f;border-radius:6px;padding:0 5px;margin-left:4px;vertical-align:3px}
 .row{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center;margin-top:auto;padding-top:6px;font-size:12.5px}
 .stars{color:var(--star);white-space:nowrap;font-weight:800;font-size:14px}.dim{color:var(--mute)}
-.tag{font-size:11.5px;font-weight:600;background:var(--soft);border-radius:6px;padding:1px 6px;white-space:nowrap}
-.tag.kt{background:#fee500;color:#17151c}.tag.gt{background:#dbe8ff;color:#17151c}.tag.zp{background:#d7f7e3;color:#0f5132}
-.rnd{grid-column:1/-1;cursor:default;background:linear-gradient(135deg,var(--sun),#ffb3d1);color:#17151c;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 16px;align-items:center;padding:16px 18px}
-.rnd:hover{transform:none;box-shadow:4px 4px 0 var(--line)}
+.tag{font-size:11.5px;font-weight:600;background:var(--soft);border-radius:8px;padding:1px 7px;white-space:nowrap}
+.tag.kt{background:#fff3a6;color:#3d3510}.tag.gt{background:#dbeaff;color:#22344f}.tag.zp{background:#d4f3e5;color:#13543a}.tag.zn{background:#eef0f4;color:#55607a}.tag.no{background:#ffe1e6;color:#8a1c33}
+.rnd{grid-column:1/-1;cursor:default;overflow:hidden;background:linear-gradient(120deg,light-dark(#ffe9c7,#3a3260),light-dark(#ffd6e4,#4a3567) 55%,light-dark(#d6e9ff,#253a70));color:var(--ink);display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 16px;align-items:center;padding:18px 20px;border-radius:32px}
+.rnd::after{content:"";position:absolute;right:-30px;bottom:-34px;width:220px;aspect-ratio:2/1;opacity:.75;pointer-events:none;background:inherit;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 100'%3E%3Cg fill='white'%3E%3Ccircle cx='58' cy='62' r='30'/%3E%3Ccircle cx='96' cy='46' r='38'/%3E%3Ccircle cx='140' cy='60' r='30'/%3E%3Crect x='30' y='58' width='142' height='36' rx='18'/%3E%3C/g%3E%3C/svg%3E") center/contain no-repeat}
+.rnd>*{position:relative;z-index:1}
+.rnd:hover{transform:none;box-shadow:var(--sh)}
 .rnd .lbl{font:400 15px Jua;grid-column:1/-1}
-.rnd .pick{font:400 clamp(28px,4.5vw,40px)/1.05 Jua;cursor:pointer;background:none;border:0;padding:0;text-align:left;color:#17151c}
+.rnd .pick{font:400 clamp(28px,4.5vw,40px)/1.05 Jua;cursor:pointer;background:none;border:0;padding:0;text-align:left;color:var(--ink)}
 .rnd .why{font-size:13px;font-weight:600}
 .rnd .acts{display:flex;gap:8px;flex-wrap:wrap;grid-row:2/4;grid-column:2}
 .rnd .spin{animation:wob .12s linear infinite alternate}
-@keyframes wob{from{transform:rotate(-2deg)}to{transform:rotate(2deg)}}
+@keyframes wob{from{transform:translateY(-2px)}to{transform:translateY(2px)}}
 @media(max-width:560px){.rnd{grid-template-columns:minmax(0,1fr)}.rnd .acts{grid-row:auto;grid-column:1}}
 .empty{color:var(--mute);font-size:14px;padding:16px 4px}
-.box{padding:16px}
+.box{padding:18px}
 .box h2{font:400 24px/1.1 Jua;margin:0 0 2px}
 .easy{font-size:12.5px;color:var(--mute);margin:0 0 10px}
-.btn{min-height:44px;border-radius:12px;border:2.5px solid var(--line);background:var(--ink);color:var(--bg);padding:0 16px;cursor:pointer;font:400 17px Jua;box-shadow:3px 3px 0 var(--line)}
-.btn:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--line)}
-.btn.lime{background:var(--lime);color:#17151c}.btn.pink{background:var(--pink);color:#17151c}.btn.ghost{background:var(--card);color:var(--ink)}.btn.wh{background:#fff;color:#17151c;border-color:#17151c;box-shadow:3px 3px 0 #17151c}
+.btn{min-height:44px;border-radius:16px;border:1.5px solid rgba(255,255,255,.75);background:linear-gradient(135deg,var(--blue),var(--blue2));color:#fff;padding:0 16px;cursor:pointer;font:400 17px Jua;box-shadow:var(--sh);transition:transform .2s,box-shadow .2s}
+.btn:hover{transform:translateY(-2px);box-shadow:var(--sh2)}
+.btn:active{transform:translateY(1px) scale(.98)}
+.btn.lime{background:linear-gradient(135deg,#8fdcb9,#bdebd6);color:#173d2c}.btn.pink{background:linear-gradient(135deg,#ffb1c1,#ffd3dc);color:#5a1a2a}.btn.ghost{background:var(--solid);color:var(--ink);border-color:var(--edge)}.btn.wh{background:rgba(255,255,255,.88);color:#22344f;border-color:#fff}
 .btn.sm{min-height:38px;font-size:15px;padding:0 12px}
 .btn:disabled{opacity:.5;cursor:not-allowed}
 .lad label{font-size:13px;color:var(--mute);display:grid;gap:3px;margin-bottom:8px}
-.lfig{position:relative;height:300px;margin:6px 0 4px;background:var(--soft);border:2px solid var(--line);border-radius:14px;overflow:hidden}
+.lfig{position:relative;height:300px;margin:6px 0 4px;background:linear-gradient(180deg,light-dark(#eaf5ff,#16234a),light-dark(#fff,#1c2b55));border:1.5px solid var(--edge);border-radius:22px;overflow:hidden;color:light-dark(#5a7395,#b8c8e6)}
 .lfig svg{position:absolute;inset:0;width:100%;height:100%}
-.lres{display:grid;gap:5px;margin-top:8px}
-.lres button{display:flex;justify-content:space-between;gap:8px;border:2px solid var(--line);border-radius:10px;padding:6px 10px;background:var(--card);font-weight:600;cursor:pointer;text-align:left;color:var(--ink);min-height:40px;align-items:center}
+.lres{display:grid;gap:6px;margin-top:8px}
+.lres button{display:flex;justify-content:space-between;gap:8px;border:1.5px solid var(--edge);border-radius:14px;padding:6px 12px;background:var(--solid);font-weight:600;cursor:pointer;text-align:left;color:var(--ink);min-height:40px;align-items:center}
 .lres b{font:400 16px Jua}
-.shared{margin-top:10px;font-size:13px;background:var(--soft);border-radius:10px;padding:8px 10px}
+.shared{margin-top:10px;font-size:13px;background:var(--soft);border-radius:14px;padding:8px 12px}
 ol.top{margin:0;padding:0;list-style:none;counter-reset:t}
 ol.top li{counter-increment:t;display:flex;gap:10px;align-items:center;padding:5px 0}
-ol.top li::before{content:counter(t);font:400 18px Jua;width:30px;height:30px;flex:none;display:grid;place-items:center;border:2px solid var(--line);border-radius:50%;background:var(--sun);color:#17151c}
+ol.top li::before{content:counter(t);font:400 17px Jua;width:30px;height:30px;flex:none;display:grid;place-items:center;border-radius:50%;background:linear-gradient(135deg,#fff3b8,#ffd98a);color:#5a4210;box-shadow:0 3px 8px rgba(255,174,61,.3)}
 .linkbtn{background:none;border:0;padding:0;cursor:pointer;text-align:left;color:inherit;min-height:32px}
-.stack3{display:flex;height:22px;border-radius:999px;overflow:hidden;border:2px solid var(--line);margin:6px 0}
+.stack3{display:flex;height:20px;border-radius:999px;overflow:hidden;border:1.5px solid var(--edge);margin:6px 0}
 .stack3 i{display:block}
-.bar{display:grid;grid-template-columns:6.2em minmax(0,1fr) 3.6em;gap:6px;align-items:center;font-size:13px;margin:4px 0}
-.bar i{display:block;height:12px;border-radius:999px;background:var(--sky);border:1.5px solid var(--line)}.bar span:last-child{text-align:right;font-weight:700;white-space:nowrap}
-.grp{display:grid;grid-template-columns:3em minmax(0,1fr);gap:4px 10px;align-items:center;padding:6px 0;border-top:2px dashed light-dark(#eadfbe,#34313d)}
+.bar{display:grid;grid-template-columns:6.2em minmax(0,1fr) 3.6em;gap:6px;align-items:center;font-size:13px;margin:5px 0}
+.bar i{display:block;height:12px;border-radius:999px;background:linear-gradient(90deg,var(--blue2),var(--blue))}.bar span:last-child{text-align:right;font-weight:700;white-space:nowrap}
+.grp{display:grid;grid-template-columns:3em minmax(0,1fr);gap:4px 10px;align-items:center;padding:7px 0;border-top:1.5px dashed var(--edge)}
 .grp:first-of-type{border-top:0}
-.gb{font:400 18px Jua;text-align:center;border:2px solid var(--line);border-radius:10px;padding:2px 0;color:#17151c}
+.gb{font:400 18px Jua;text-align:center;border-radius:12px;padding:2px 0;color:#22344f}
 .g1{background:var(--lime)}.g2{background:var(--sky)}.g3{background:var(--pink)}.g4{background:var(--sun)}
 .ins{margin:8px 0 0;padding-left:1.1em;font-size:13.5px}.ins li{margin:4px 0}
-.ov{position:fixed;inset:0;background:rgba(20,18,28,.5);display:none;align-items:flex-end;justify-content:center;z-index:9}
+.ov{position:fixed;inset:0;background:light-dark(rgba(60,110,170,.28),rgba(5,10,25,.6));-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);display:none;align-items:flex-end;justify-content:center;z-index:9}
 .ov.on{display:flex}
-.dlg{position:relative;width:min(660px,100%);max-height:92vh;overflow:auto;border-radius:22px 22px 0 0;padding:20px clamp(16px,3vw,26px) 26px;box-shadow:none}
-@media(min-width:700px){.ov{align-items:center;padding:20px}.dlg{border-radius:22px;box-shadow:6px 6px 0 var(--line)}}
+.dlg{position:relative;width:min(660px,100%);max-height:92dvh;overflow:auto;border-radius:30px 30px 0 0;padding:22px clamp(16px,3vw,28px) 28px;background:var(--solid)}
+@media(min-width:700px){.ov{align-items:center;padding:20px}.dlg{border-radius:30px}}
 .dlg h2{font:400 32px/1.05 Jua;margin:0 50px 6px 0}
 .maps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0}
-.maps a{display:flex;align-items:center;justify-content:center;min-height:44px;border-radius:12px;text-decoration:none;font:400 16px Jua;color:#fff;border:2px solid var(--line);box-shadow:2px 2px 0 var(--line)}
+.maps a{display:flex;align-items:center;justify-content:center;min-height:44px;border-radius:16px;text-decoration:none;font:400 16px Jua;color:#fff;box-shadow:var(--sh)}
 .mN{background:#03c75a}.mG{background:#4285f4}.mK{background:#fee500;color:#191919!important}
 .ext3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:0 0 10px}
-.xr{border:2px solid var(--line);border-radius:14px;padding:10px;background:var(--card);text-decoration:none;color:var(--ink);display:grid;gap:1px;align-content:start}
-.xr b{font:400 15px Jua}.xr .big{font:400 26px/1.1 Jua;color:var(--star)}.xr .sm{font-size:12px;color:var(--mute)}.xr.k{background:#fff8c2;color:#17151c}.xr.k .sm{color:#5b5640}
+.xr{border:1.5px solid var(--edge);border-radius:18px;padding:10px;background:var(--solid);text-decoration:none;color:var(--ink);display:grid;gap:1px;align-content:start}
+.xr b{font:400 15px Jua}.xr .big{font:400 26px/1.1 Jua;color:var(--star)}.xr .sm{font-size:12px;color:var(--mute)}.xr.k{background:#fff8c8;color:#22344f}.xr.k .sm{color:#5b5640}
 @media(max-width:520px){.ext3{grid-template-columns:minmax(0,1fr)}}
-.inner{background:var(--soft);border-radius:14px;padding:12px}
+.inner{background:var(--soft);border-radius:20px;padding:12px 14px}
 .starpick{display:flex;align-items:center;gap:2px}.sp{position:relative;width:44px;height:44px;display:inline-grid;place-items:center}
-.sv,.sfill{background:linear-gradient(90deg,var(--star) var(--f),light-dark(#d9d2c0,#3c3946) var(--f));-webkit-background-clip:text;background-clip:text;color:transparent}
+.sv,.sfill{background:linear-gradient(90deg,var(--star) var(--f),light-dark(#d6dfeb,#3a4566) var(--f));-webkit-background-clip:text;background-clip:text;color:transparent}
 .sv{font-size:36px;line-height:1;pointer-events:none;transition:transform .1s}.sp:hover .sv{transform:scale(1.12)}
-.sp .h{position:absolute;top:0;bottom:0;width:50%;background:none;border:0;padding:0;cursor:pointer}.sp .h.l{left:0}.sp .h.r{right:0}.sp .h:focus-visible{outline:2px solid var(--line);outline-offset:-2px;border-radius:6px}
+.sp .h{position:absolute;top:0;bottom:0;width:50%;background:none;border:0;padding:0;cursor:pointer}.sp .h.l{left:0}.sp .h.r{right:0}.sp .h:focus-visible{outline:2px solid var(--blue);outline-offset:-2px;border-radius:6px}
 .pv{font:400 20px Jua;margin-left:8px;min-width:48px}.sfill{letter-spacing:-1px}
 .seg{display:flex;gap:6px;flex-wrap:wrap}
-.seg button{border:2px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:4px 12px;min-height:40px;cursor:pointer;font-weight:600;font-size:14px}
-.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
-.rv{border-top:2px dashed light-dark(#e6dcc0,#34313d);padding:10px 0}.rv .who{font:400 16px Jua}
-.gtag{font:400 12px Jua;border:1.5px solid var(--line);border-radius:6px;padding:0 6px;color:#17151c;margin-left:4px}
+.seg button{border:1.5px solid var(--edge);background:var(--solid);color:var(--ink);border-radius:999px;padding:4px 13px;min-height:40px;cursor:pointer;font-weight:600;font-size:14px}
+.seg button[aria-pressed=true]{background:var(--blue);color:#fff;border-color:transparent}
+.rv{border-top:1.5px dashed var(--edge);padding:10px 0}.rv .who{font:400 16px Jua}
+.gtag{font:400 12px Jua;border-radius:6px;padding:0 6px;color:#22344f;margin-left:4px}
 .form{display:grid;gap:10px;margin-top:10px}.form label{font-size:13px;color:var(--mute);display:grid;gap:3px}
 .f2{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
-.x{position:absolute;right:14px;top:12px;background:var(--card);border:2px solid var(--line);border-radius:50%;font-size:22px;cursor:pointer;width:44px;height:44px;color:var(--ink)}
+.x{position:absolute;right:14px;top:12px;background:var(--soft);border:1.5px solid var(--edge);border-radius:50%;font-size:22px;cursor:pointer;width:44px;height:44px;color:var(--ink)}
 .hdr-btns{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
-@media(prefers-reduced-motion:reduce){.card,.card:hover{transition:none;transform:none}.lpath{transition:none!important}.rnd .spin{animation:none}}
-@media(max-width:600px){.grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}.card .nm{font-size:17px}.card{padding:10px}.pay{font-size:11.5px}}
+.zpwarn{font-size:13px;background:#ffe9ee;color:#7a1f33;border-radius:14px;padding:7px 12px;margin:8px 0 0}
+@media(prefers-reduced-motion:reduce){.card,.card:hover,.btn,.tab{transition:none;transform:none}.lpath{transition:none!important}.rnd .spin{animation:none}.cl{animation:none;left:auto;right:var(--r,10%)}}
+@media(max-width:600px){.grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}.card .nm{font-size:17px;padding-right:0;margin-top:6px}.card{padding:12px}.pay{font-size:11.5px}}
 </style>
 </head>
 <body>
+<div class="sky" aria-hidden="true"><i class="cl" style="top:6%;--w:300px;--d:150s;--dl:-20s"></i><i class="cl" style="top:22%;--w:180px;--d:110s;--dl:-70s"></i><i class="cl" style="top:48%;--w:340px;--d:190s;--dl:-120s"></i><i class="cl" style="top:70%;--w:220px;--d:130s;--dl:-40s"></i><i class="cl" style="top:88%;--w:260px;--d:170s;--dl:-150s"></i></div>
 <div class="wrap">
 <div class="main">
 <main>
@@ -218,7 +239,7 @@ const BASE=[
 ["도레미분식","즉석떡볶이","o","분식",""],["산책","치즈알밥, 닭볶음우동","o","분식",""],["포36","쌀국수","o","아시안","분짜 맛집"],
 ["붕자네","카레, 가츠동","o","일식",""],["서현칼국시","칼국수","o","한식","비빔밥 7,000원"],["보나베띠 브레드","치아바타","o","카페·빵","연유빵 짱맛!"],
 ["양국","라멘, 마제라멘","o","일식",""],["사리원","국밥","o","한식","김치말이국수 맛집"],["일락식당","비빔밥","o","한식",""],
-["윤식당","한식뷔페","o","한식",""],["유키가후루","사케동","o","일식",""],["쎄쎄쎄","중식","o","중식",""],
+["윤식당","한식뷔페","o","한식",""],["유키가후루","사케동","o","일식",""],["쎄쎄쎄","중식","x","중식","팀원 제보: 비플·제로페이 결제 안 됨"],
 ["곰갈비집","김치찌개, 차돌된장찌개","o","한식","요일 메뉴 8천원"],["그고깃집","쌈밥","o","한식",""],["미도리","매콤로제돈가스","o","일식","짱맛 (매니저 Pick)"],
 ["황금성","짜장면","o","중식","NEW! 짜장면 5,000원"],["엘수에뇨","부리또","o","양식","비플 O · 팀원 최애"],
 ["우이동 국수집 소담","국수","x","한식",""],["본죽","죽","x","한식",""],["숲오","'땡모닝' 브런치, 에그타르트","x","카페·빵","치즈냥이 상주하는 카페"],
@@ -232,7 +253,11 @@ const BASE=[
 ].map((r,i)=>({id:"b"+i,name:r[0],menu:r[1],pay:r[2],cat:r[3],note:r[4],ord:i,src:"b"}));
 const CATS=["한식","분식","중식","일식","양식","아시안","카페·빵","패스트푸드"];
 const CE={"한식":"🍚","분식":"🍢","중식":"🥟","일식":"🍣","양식":"🌯","아시안":"🍜","카페·빵":"🥐","패스트푸드":"🍔"};
-const PAY={o:"비플 O",x:"비플 X",e:"그 외",n:"근처 비플"};
+const PAY={o:"비플 O",x:"비플 X",e:"그 외",n:"근처 비플",q:"비플 ?"};
+const nNear=()=>NEAR.filter(p=>p.pay==="n").length;
+/* 제로페이 조회 결과 배지: 보드 가게마다 실제 조회 결과를 보여 줘요 */
+function zTag(p){const z=ZPON[p.name];if(p.pay==="q")return'<span class="tag zn">최근 제로페이 결제 없음</span>';if(!z)return p.src==="b"&&p.ord<1000&&p.pay==="o"?'<span class="tag zn">제로페이 검색 안 됨</span>':"";
+  return z.st==="bad"?'<span class="tag no">⚠ 비플 결제 안 됨 (팀원 제보)</span>':z.st==="y"?'<span class="tag zp">제로페이 최근결제 ✓</span>':'<span class="tag zn">제로페이 등록 · 최근결제 없음</span>'}
 const LC=["#ff5fa2","#3b8cff","#2fb35a","#ff8a00","#8b5cf6","#00b3b3","#e5484d","#b08900"];
 const GROUPS=[1,2,3,4];
 /* 카카오맵 평점 스냅샷 [별점, 후기 수, 장소 id, 카카오 표기명] · 2026-12-04 수집 */
@@ -241,15 +266,22 @@ const KK={"김코수":[5.0,10,562286343],"온담순대국":[5.0,3,1936810843,"�
 "우이동 국수집 소담":[5.0,6,422505577,"우이동국수집소담"],"본죽":[2.8,10,672117412,"본죽&비빔밥cafe 덕성여대점"],"숲오":[4.1,50,1873605515],"마라순코우":[4.3,8,594963766,"마라순코우마라탕전문점"],"반숙상회":[3.7,6,979370193],"완도식당":[5.0,1,409044262,"완도"],"우리순대국":[5.0,14,1467547822],"예향짬뽕":[4.9,14,2043718026],"삼각산":[3.3,3,1510867649,"삼각산숯불생고기"],"미태리":[4.1,7,2015226582,"미태리 덕성여대점"],
 "교촌치킨":[3.1,15,8196566,"교촌치킨 덕성여대점"],"맘스터치":[3.0,26,7860982,"맘스터치 덕성여대점"],"서브웨이":[3.3,778,959529341,"써브웨이 덕성여대점"],"김밥천국":[2.7,7,766492764],"하루한끼":[5.0,2,1665125636],"신의주순대":[2.3,19,1641287298,"신의주찹쌀순대 우이솔밭공원점"],"베라":[3.2,13,2031739885,"배스킨라빈스 덕성여대점"],"김밥마을":[2.3,12,1820643887,"4.19김밥마을"],"치즈밥있슈":[5.0,6,13078515,"치즈밥있슈 덕성여대점"],"그때거기":[5.0,8,277928869],"미미분식":[4.0,10,282536687]};
 const GG={"김코수":[5.0,2],"사리원":[4.2,16,"사리원돼지국밥"]};
-/* 제로페이 가맹점(비플페이 결제 가능 추정) · 솔밭공원역 반경 약 800m · 최근 결제 이력 있는 곳 · 2026-12-04 zeropay.or.kr 조회 [이름, 도로명 주소, 업종] */
-const ZP=[["4.19 풍천 민물장어","강북구 한천로 1170-1","한식"],["4.19김밥마을","강북구 한천로 1182","김밥·분식"],["419초밥","강북구 4.19로 31","한식(고기)"],["고여금감자탕서울직영점","강북구 4.19로 7-1","한식"],["교촌치킨덕성여대점","강북구 삼양로 531","치킨"],["굴뚝","강북구 삼양로 523","한식"],["궁전기사식당","강북구 한천로 1159","한식"],["그때거기","도봉구 삼양로146길 22","카페"],["기분좋은 음식들","강북구 삼양로 531","김밥·분식"],["김밥천국","도봉구 삼양로 586","김밥·분식"],["김코수","도봉구 삼양로144길 25-9","한식"],["꼬꼬옛날통닭","강북구 삼양로 641","치킨"],["남해횟집","강북구 4.19로 40","일식"],["능이버섯백숙전문점","강북구 삼양로139길 16","한식"],["달새롬","도봉구 삼양로 630-7","빵"],["도레미분식","도봉구 삼양로144길 18","한식"],["돈돈","강북구 4.19로 10","양식"],["떳다왕만두","강북구 삼양로 583","김밥·분식"],["뚜레쥬르우이점","강북구 삼양로 621","빵"],["롯데리아 덕성여대","강북구 삼양로 507","버거·샌드위치"],["맘스터치 덕성여대점","강북구 한천로 1182","치킨"],["맛돈갈비","강북구 삼양로138길 3","한식"],["메가엠지씨커피(우이동점)","강북구 삼양로149길 10","카페"],["메가커피 419사거리점","강북구 삼양로 510","카페"],["메가MGC커피 덕성여대점","도봉구 삼양로 538-5","카페"],["메기한마당","강북구 4.19로 36","한식"],["미뇨리","도봉구 삼양로144길 18","양식"],["미미분식","도봉구 삼양로146길 6","김밥·분식"],["미성반점","강북구 4.19로 37","중식"],["미아리우동집 덕성여대점","강북구 삼양로 543","김밥·분식"],["미태리 덕성여대점","강북구 삼양로 541","양식"],["배스킨라빈스덕성여대점","강북구 삼양로 547","빵"],["백운시장곱창","도봉구 삼양로154길 30","한식"],["본죽&비빔밥 덕성여대점","도봉구 삼양로 534","한식"],["볼(VOL)","도봉구 삼양로142길 29","카페"],["붕자네","강북구 삼양로 541","한식(고기)"],["블랙다운(BLACK DOWN)","강북구 삼양로 528-1","카페"],["빽다방419사거리점","강북구 삼양로 507","카페"],["사리원돼지국밥","강북구 삼양로 528-1","한식"],["사호스시(SAHO SUSHI)","강북구 4.19로 2","일식"],["산책","도봉구 삼양로144길 18","한식"],["서당골","강북구 한천로 1153","한식"],["석가가든","강북구 한천로 1160","한식"],["섬진강식당","강북구 한천로 1151","한식"],["솔밭콩물","강북구 삼양로 581","한식"],["솔향","강북구 삼양로155길 10","한식"],["숲.0(sup.0)","도봉구 우이천로48길 12","카페"],["신의주 찹쌀순대 우이 솔밭공원점","강북구 삼양로 573","한식"],["싹쓰리솥뚜껑삼겹살","강북구 삼양로155길 5","한식"],["쌍둥이 통닭","도봉구 삼양로154길 32","치킨"],["써브웨이 덕성여대점","도봉구 삼양로 538","버거·샌드위치"],["쎄쎄","도봉구 삼양로 532","중식"],["양국","도봉구 삼양로 538-6","한식"],["영희네쌈밥","강북구 4.19로2길 5","한식"],["왕십리곱창","강북구 4.19로 3","한식"],["우이","강북구 4.19로 20","포장"],["우이동국수집소담","강북구 삼양로 601","김밥·분식"],["우이애틋","강북구 삼양로 525","한식"],["움버거앤윙스 덕성여대점","강북구 삼양로 526-9","버거·샌드위치"],["원조부안집 덕성여대점","강북구 삼양로 533-28","한식(고기)"],["유부애","도봉구 삼양로144길 25-5","한식"],["이디야 솔밭공원역점","도봉구 삼양로 594","카페"],["일락","도봉구 삼양로 538-6","한식"],["일초닭발/맘스맘치킨","강북구 삼양로 637","한식(고기)"],["저팔계사람잡네","도봉구 삼양로 624","한식"],["중화반점","강북구 삼양로 577","중식"],["진미기사식당","강북구 한천로 1163","한식"],["참숯주먹고기","강북구 4.19로 14","한식"],["처갓집 양념치킨 우이점","강북구 삼양로 520","치킨"],["치즈밥있슈","도봉구 삼양로 538-6","한식"],["카페크레프리","도봉구 삼양로144길 18","카페"],["커피바실리아","강북구 삼양로 541","카페"],["컴포즈커피 덕성여대점","도봉구 삼양로 538","카페"],["코끼리곱창","강북구 삼양로 524","한식"],["클럽포틀락","도봉구 삼양로 580-4","카페"],["파리바게뜨 4.19탑점","강북구 4.19로 2","빵"],["파리바게뜨우이점","도봉구 삼양로 582","빵"],["풍년상회","강북구 한천로 1180","한식"],["피자스쿨덕성여대점","도봉구 우이천로 478","양식"],["하루 한끼","도봉구 우이천로48길 4","김밥·분식"],["한솥 덕성여대점","도봉구 삼양로144길 19","한식"],["해촌 샤브샤브","도봉구 삼양로 550","한식"],["호야","강북구 한천로 1164","양식"],["황금성","도봉구 삼양로 544","한식"],["히피스베이글덕성여대점","강북구 삼양로 528","빵"],["BOOM 떡볶이","강북구 삼양로 541","김밥·분식"]];
-/* 보드 가게 ↔ 제로페이 등록명 */
-const ZA={"유부애":"유부애","도레미분식":"도레미분식","산책":"산책","김코수":"김코수","붕자네":"붕자네","양국":"양국","사리원":"사리원돼지국밥","일락식당":"일락","쎄쎄쎄":"쎄쎄","황금성":"황금성","그고깃집":"그고깃집","미태리":"미태리","본죽":"본죽&비빔밥","우이동 국수집 소담":"우이동국수집소담","숲오":"숲.0","예향짬뽕":"예향짬뽕","반숙상회":"반숙상회","맘스터치":"맘스터치","교촌치킨":"교촌치킨","서브웨이":"써브웨이","김밥천국":"김밥천국","하루한끼":"하루한끼","신의주순대":"신의주","베라":"배스킨라빈스","김밥마을":"4.19김밥마을","치즈밥있슈":"치즈밥있슈","그때거기":"그때거기","미미분식":"미미분식"};
+/* 제로페이 가맹점 · 솔밭공원역 반경 약 800m · 2026-12-21 zeropay.or.kr 가맹점 찾기 전수 조회(3회 교차 확인)
+   [이름, 도로명 주소, 업종, 최근 결제 Y/N] · Y = 최근 제로페이 결제 이력 있음(비플 될 가능성 높음) */
+const ZASOF="2026.12.21";
+const ZP=[["신의주 찹쌀순대 우이 솔밭공원점","강북구 삼양로 573","한식","Y"],["중화반점","강북구 삼양로 577","중식","Y"],["클럽포틀락","도봉구 삼양로 580-4","카페","Y"],["솔밭콩물","강북구 삼양로 581","한식","Y"],["파리바게뜨우이점","도봉구 삼양로 582","빵","Y"],["떳다왕만두","강북구 삼양로 583","김밥·분식","Y"],["김밥천국","도봉구 삼양로 586","김밥·분식","Y"],["서현칼국시","강북구 삼양로 587","한식","Y"],["이디야 솔밭공원역점","도봉구 삼양로 594","카페","Y"],["해촌 샤브샤브","도봉구 삼양로 550","한식","Y"],["우림닭한마리","강북구 삼양로 601","한식","Y"],["우이동국수집소담","강북구 삼양로 601","김밥·분식","Y"],["배스킨라빈스덕성여대점","강북구 삼양로 547","빵","Y"],["황금성","도봉구 삼양로 544","한식","Y"],["미아리우동집 덕성여대점","강북구 삼양로 543","김밥·분식","Y"],["붕자네","강북구 삼양로 541","한식(고기)","Y"],["미태리 덕성여대점","강북구 삼양로 541","양식","Y"],["커피바실리아","강북구 삼양로 541","카페","Y"],["BOOM 떡볶이","강북구 삼양로 541","김밥·분식","Y"],["써브웨이 덕성여대점","도봉구 삼양로 538","버거·샌드위치","Y"],["메가MGC커피 덕성여대점","도봉구 삼양로 538-5","카페","Y"],["일락","도봉구 삼양로 538-6","한식","Y"],["치즈밥있슈","도봉구 삼양로 538-6","한식","Y"],["양국","도봉구 삼양로 538-6","한식","Y"],["본죽&비빔밥 덕성여대점","도봉구 삼양로 534","한식","Y"],["원조부안집 덕성여대점","강북구 삼양로 533-28","한식(고기)","Y"],["쎄쎄","도봉구 삼양로 532","중식","Y"],["교촌치킨덕성여대점","강북구 삼양로 531","치킨","Y"],["기분좋은 음식들","강북구 삼양로 531","김밥·분식","Y"],["뚜레쥬르우이점","강북구 삼양로 621","빵","Y"],["블랙다운(BLACK DOWN)","강북구 삼양로 528-1","카페","Y"],["사리원돼지국밥","강북구 삼양로 528-1","한식","Y"],["움버거앤윙스 덕성여대점","강북구 삼양로 526-9","버거·샌드위치","Y"],["우이애틋","강북구 삼양로 525","한식","Y"],["코끼리곱창","강북구 삼양로 524","한식","Y"],["굴뚝","강북구 삼양로 523","한식","Y"],["처갓집 양념치킨 우이점","강북구 삼양로 520","치킨","Y"],["달새롬","도봉구 삼양로 630-7","빵","Y"],["메가커피 419사거리점","강북구 삼양로 510","카페","Y"],["꼬꼬옛날통닭","강북구 삼양로 641","치킨","Y"],["빽다방419사거리점","강북구 삼양로 507","카페","Y"],["명선감자탕","강북구 삼양로 647","한식","Y"],["그때거기","도봉구 삼양로146길 22","카페","Y"],["미미분식","도봉구 삼양로146길 6","김밥·분식","Y"],["그고깃집","도봉구 삼양로146길 6","한식","Y"],["카페크레프리","도봉구 삼양로144길 18","카페","Y"],["미뇨리","도봉구 삼양로144길 18","양식","Y"],["도레미분식","도봉구 삼양로144길 18","한식","Y"],["산책","도봉구 삼양로144길 18","한식","Y"],["한솥 덕성여대점","도봉구 삼양로144길 19","한식","Y"],["유부애","도봉구 삼양로144길 25-5","한식","Y"],["김코수","도봉구 삼양로144길 25-9","한식","Y"],["메가엠지씨커피(우이동점)","강북구 삼양로149길 10","카페","Y"],["달보드레","강북구 삼양로149길 16-17","카페","Y"],["볼(VOL)","도봉구 삼양로142길 29","카페","Y"],["콩블랑제리","도봉구 삼양로142길 33","카페","Y"],["커피배우다","도봉구 삼양로142길 7","카페","Y"],["능이버섯백숙전문점","강북구 삼양로139길 16","한식","Y"],["맛돈갈비","강북구 삼양로138길 3","한식","Y"],["백운시장곱창","도봉구 삼양로154길 30","한식","Y"],["쌍둥이 통닭","도봉구 삼양로154길 32","치킨","Y"],["솔향","강북구 삼양로155길 10","한식","Y"],["곰갈비집","강북구 삼양로155길 4","한식","Y"],["싹쓰리솥뚜껑삼겹살","강북구 삼양로155길 5","한식","Y"],["피자스쿨덕성여대점","도봉구 우이천로 478","양식","Y"],["숲.0(sup.0)","도봉구 우이천로48길 12","카페","Y"],["미소밥상","도봉구 우이천로48길 4","한식","Y"],["하루 한끼","도봉구 우이천로48길 4","김밥·분식","Y"],["풍년상회","강북구 한천로 1180","한식","Y"],["맘스터치 덕성여대점","강북구 한천로 1182","치킨","Y"],["4.19김밥마을","강북구 한천로 1182","김밥·분식","Y"],["치우","강북구 한천로 1172","한식","Y"],["4.19 풍천 민물장어","강북구 한천로 1170-1","한식","Y"],["호야","강북구 한천로 1164","양식","Y"],["진미기사식당","강북구 한천로 1163","한식","Y"],["석가가든","강북구 한천로 1160","한식","Y"],["궁전기사식당","강북구 한천로 1159","한식","Y"],["삼겹식당 수유점","강북구 한천로 1157","한식","Y"],["서당골","강북구 한천로 1153","한식","Y"],["섬진강식당","강북구 한천로 1151","한식","Y"],["파리바게뜨 4.19탑점","강북구 4.19로 2","빵","Y"],["사호스시(SAHO SUSHI)","강북구 4.19로 2","일식","Y"],["영희네쌈밥","강북구 4.19로2길 5","한식","Y"],["왕십리곱창","강북구 4.19로 3","한식","Y"],["고여금감자탕서울직영점","강북구 4.19로 7-1","한식","Y"],["크을농","강북구 4.19로8길 7-14","한식","Y"],["돈돈","강북구 4.19로 10","양식","Y"],["참숯주먹고기","강북구 4.19로 14","한식","Y"],["419초밥","강북구 4.19로 31","한식(고기)","Y"],["메기한마당","강북구 4.19로 36","한식","Y"],["미성반점","강북구 4.19로 37","중식","Y"],["남해횟집","강북구 4.19로 40","일식","Y"],["이설면옥","강북구 4.19로 42","한식","Y"],["동키치킨","도봉구 삼양로 582","치킨","N"],["갈새","강북구 삼양로 601","한식","N"],["KFC 우이동점","도봉구 삼양로 544","버거·샌드위치","N"],["방일해장국","강북구 삼양로 543","한식","N"],["가마치통닭 덕성여대점","강북구 삼양로 543","한식","N"],["갈비냉면","강북구 삼양로 541","한식","N"],["청진동할매해장국","강북구 삼양로 541","한식","N"],["신전떡볶이 덕성여대점","도봉구 삼양로 534","김밥·분식","N"],["예향짬뽕","강북구 삼양로 531","중식","N"],["언셋(UNSET)","강북구 삼양로 530","양식","N"],["티라노 돈까스&치킨 수유본점","강북구 삼양로 528","치킨","N"],["완도식당","강북구 삼양로 623","한식","N"],["저팔계사람잡네","도봉구 삼양로 624","한식","N"],["더탑깁밥","강북구 삼양로 525","한식","N"],["비젼참치앤스시","강북구 삼양로 523","일식","N"],["물 맑","도봉구 삼양로 632","한식","N"],["춘천골닭갈비","강북구 삼양로 633","한식","N"],["씨에라","강북구 삼양로 516","양식","N"],["속초바다회","강북구 삼양로 643","일식","N"],["산들채","강북구 삼양로 505-4","한식","N"],["시골집","강북구 삼양로 647","한식","N"],["목포삼겹살돌구이","강북구 삼양로 649","한식(고기)","N"],["9504양평칼국수(덕성여대점)","강북구 삼양로141길 4-8","한식","N"],["벌나무닭곰탕","강북구 삼양로139길 24","한식","N"],["선양식당","강북구 삼양로139길 8","중식","N"],["스푼앤포크 타파스","도봉구 삼양로154길 11","양식","N"],["속초킹김밥&도시락","도봉구 삼양로154길 36","한식","N"],["돼지저금통","강북구 삼양로155길 9","한식","N"],["한우제주도야지","도봉구 우이천로 477","한식","N"],["스푼앤포크키친","도봉구 우이천로 483","양식","N"],["수작","강북구 한천로 1173","일식","N"],["송천순대국","강북구 한천로 1167","한식","N"],["밀콩제면소","강북구 4.19로2길 1-2","한식","N"],["참 행복한 집","강북구 4.19로2길 10","한식","N"],["쌍둥이 수산","강북구 4.19로 7","일식","N"],["우이국밥","강북구 4.19로 8","한식","N"],["라이스브루 4.19사거리점","강북구 4.19로 8-1","한식","N"],["카페멘디","강북구 4.19로8길 7-2","양식","N"],["고향빈대떡","강북구 4.19로 15","한식","N"],["마포식당","강북구 4.19로 15","한식","N"],["요요네","강북구 4.19로 16","일식","N"],["태왕갈비","강북구 4.19로 23","한식","N"],["계혁명 옛날통닭","강북구 4.19로 31","치킨","N"],["4.19국수,김밥","강북구 4.19로 31","한식","N"],["로터스","강북구 4.19로 36-1","한식","N"],["김귀주생선조림","강북구 4.19로 38","한식","N"],["몬타냐","강북구 4.19로 39","양식","N"],["카페 바인","강북구 4.19로 39","한식","N"]];
+/* 보드 가게 ↔ 제로페이 조회 결과 (주소까지 맞춰 확인) · y=최근 결제 있음, r=등록만 됨(최근 결제 없음), bad=팀원 제보로 결제 안 됨 */
+const BZ={"김코수":["y","김코수"],"유부애":["y","유부애"],"도레미분식":["y","도레미분식"],"산책":["y","산책"],"붕자네":["y","붕자네"],"서현칼국시":["y","서현칼국시"],"양국":["y","양국"],"사리원":["y","사리원돼지국밥"],"일락식당":["y","일락"],
+"유키가후루":["y","유키가후루","강북구 한천로172가길 2"],"쎄쎄쎄":["bad","쎄쎄"],"곰갈비집":["y","곰갈비집"],"그고깃집":["y","그고깃집"],"황금성":["y","황금성"],"우이동 국수집 소담":["y","우이동국수집소담"],"본죽":["y","본죽&비빔밥 덕성여대점"],"숲오":["y","숲.0(sup.0)"],
+"반숙상회":["r","반숙상회"],"완도식당":["r","완도식당"],"예향짬뽕":["r","예향짬뽕"],"삼각산":["y","삼각산숯불생고기","강북구 삼양로163길 8"],"미태리":["y","미태리 덕성여대점"],"교촌치킨":["y","교촌치킨덕성여대점"],"맘스터치":["y","맘스터치 덕성여대점"],"서브웨이":["y","써브웨이 덕성여대점"],
+"김밥천국":["y","김밥천국"],"하루한끼":["y","하루 한끼"],"신의주순대":["y","신의주 찹쌀순대 우이 솔밭공원점"],"베라":["y","배스킨라빈스덕성여대점"],"김밥마을":["y","4.19김밥마을"],"치즈밥있슈":["y","치즈밥있슈"],"그때거기":["y","그때거기"],"미미분식":["y","미미분식"]};
 const ZCAT={"한식":"한식","한식(고기)":"한식","중식":"중식","일식":"일식","양식":"양식","포장":"분식","버거·샌드위치":"패스트푸드","치킨":"패스트푸드","김밥·분식":"분식","빵":"카페·빵","카페":"카페·빵"};
 const norm=s=>String(s).replace(/[\s()（）.]/g,"").toLowerCase();
-const zpUsed=new Set();const ZPON={};
-for(const [b,z] of Object.entries(ZA)){const nz=norm(z);const i=ZP.findIndex(r=>norm(r[0]).includes(nz));if(i>=0){ZPON[b]=ZP[i];zpUsed.add(i)}}
-const NEAR=ZP.map((r,i)=>zpUsed.has(i)?null:{id:"z"+i,name:String(r[0]),menu:"제로페이 가맹점 · "+String(r[2]),pay:"n",cat:ZCAT[r[2]]||"한식",note:"",addr:String(r[1]),ord:2000+i,src:"z"}).filter(Boolean);
+/* 💡 쉽게 말해: 가게 id를 이름으로 만들어서, 목록 순서가 바뀌어도 남긴 후기가 다른 가게로 옮겨 가지 않아요 */
+const hid=s=>{let h=5381;for(const c of String(s))h=(h*33+c.codePointAt(0))>>>0;return h.toString(36)};
+const ZBY=new Map(ZP.map(r=>[r[0],r]));const zpUsed=new Set();const ZPON={};
+for(const [b,z] of Object.entries(BZ)){const r=ZBY.get(z[1]);ZPON[b]={st:z[0],nm:z[1],addr:z[2]||(r?r[1]:"")};zpUsed.add(z[1])}
+const NEAR=ZP.filter(r=>!zpUsed.has(r[0])).map((r,i)=>({id:"z"+hid(r[0]+"|"+r[1]),name:String(r[0]),menu:"제로페이 가맹점 · "+String(r[2]),pay:r[3]==="Y"?"n":"q",cat:ZCAT[r[2]]||"한식",note:"",addr:String(r[1]),ord:2000+i,src:"z"}));
 
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -298,7 +330,7 @@ const kk=p=>KK[p.name],kUrl=k=>"https://place.map.kakao.com/"+k[2];
 const q=(n,a)=>encodeURIComponent(a?n+" 솔밭공원역":"솔밭공원역 "+n);
 const links=n=>`<a class="mN" href="https://map.naver.com/p/search/${q(n)}" target="_blank" rel="noopener">네이버지도</a><a class="mG" href="https://www.google.com/maps/search/?api=1&query=${q(n,1)}" target="_blank" rel="noopener">구글지도</a><a class="mK" href="https://map.kakao.com/?q=${q(n)}" target="_blank" rel="noopener">카카오맵</a>`;
 const r2=v=>Math.round(+v*2)/2;
-const starTxt=v=>{v=r2(v);return `<span class="sfill" style="--f:${v*20}%" role="img" aria-label="별점 ${v}점">★★★★★</span>${v%1?` <small>${v}</small>`:""}`};
+const starTxt=v=>{v=r2(v);return `<span class="sfill" style="--f:${v*20}%" role="img" aria-label="별점 ${v}점">★★★★★</span> <small>${v.toFixed(1)}</small>`};
 const spF=i=>pick>=i?100:pick>=i-.5?50:0;
 function updStars(){document.querySelectorAll(".sp").forEach((s,k)=>s.querySelector(".sv").style.setProperty("--f",spF(k+1)+"%"));document.querySelectorAll("[data-star]").forEach(b=>b.setAttribute("aria-checked",+b.dataset.star===pick));const pv=$("#pv");if(pv)pv.textContent=pick?pick+"점":""}
 const gNum=v=>{const n=Math.round(+v);return n>=1&&n<=4?n:0};
@@ -318,7 +350,7 @@ function stat(id){const rs=RV.get(id)||[];const avg=rs.length?rs.reduce((s,x)=>s
 function inTab(p,pay){return pay==="a"?p.src==="b":pay==="n"?p.src==="z":p.src==="b"&&p.pay===pay}
 function filtered(pay=filt.pay){const k=filt.q.trim().toLowerCase();return everything().filter(p=>inTab(p,pay)&&(filt.cat==="전체"||p.cat===filt.cat)&&(!k||(p.name+p.menu+p.note+(p.addr||"")).toLowerCase().includes(k)))}
 /* 랜덤 가중치: 비플 O 우대(전체 탭 3배), 평점 좋으면 1.5배, 낮으면 0.4배 */
-function weight(p){let w=1;if(p.pay==="o"||p.pay==="n")w*=filt.pay==="a"?3:1;const k=kk(p);if(k&&k[1]>=3)w*=k[0]>=4.2?1.5:k[0]<2.5?0.4:1;const s=stat(p.id);if(s.n)w*=s.avg>=4?1.5:s.avg<2.5?0.4:1;return w}
+function weight(p){let w=1;if(p.pay==="o"||p.pay==="n")w*=filt.pay==="a"?3:1;if(p.pay==="q")w*=.5;const k=kk(p);if(k&&k[1]>=3)w*=k[0]>=4.2?1.5:k[0]<2.5?0.4:1;const s=stat(p.id);if(s.n)w*=s.avg>=4?1.5:s.avg<2.5?0.4:1;return w}
 function wpick(pool,not){const P=pool.length>1&&not?pool.filter(p=>p.id!==not):pool;if(!P.length)return null;const ws=P.map(weight),tot=ws.reduce((a,b)=>a+b,0);let x=Math.random()*tot;for(let i=0;i<P.length;i++){x-=ws[i];if(x<=0)return P[i]}return P[P.length-1]}
 const rnd={};let spinning=false;
 function rndCard(pool){let cur=rnd[filt.pay]&&pool.find(p=>p.id===rnd[filt.pay]);if(!cur){cur=wpick(pool);rnd[filt.pay]=cur&&cur.id}
@@ -346,26 +378,26 @@ function cardHTML(p){const s=stat(p.id),e=ext[p.id]||{},k=kk(p),g=GG[p.name],z=Z
   ${p.addr?`<span class="mn">📍 ${esc(p.addr)}</span>`:""}${p.note?`<span class="memo">${esc(p.note.replace(/^NEW! ?/,""))}</span>`:""}
   <span class="row">${s.n?`<span class="stars">★ ${s.avg.toFixed(1)}</span><span class="dim">후기 ${s.n}</span>`:'<span class="dim">첫 별점을 남겨줘!</span>'}
   ${k?`<span class="tag kt">카카오 ★${k[0].toFixed(1)} · ${k[1]}건</span>`:""}${e.g?`<span class="tag gt">구글 ★${esc(e.g)}</span>`:g?`<span class="tag gt">구글 ★${g[0].toFixed(1)}</span>`:""}
-  ${z&&p.pay!=="o"?'<span class="tag zp">제로페이 등록 ✓</span>':""}</span>${lt?`<span class="said">💬 ${esc(lt.nm)}: ${esc(lt.t)}</span>`:""}</button>`}
+  ${zTag(p)}</span>${lt?`<span class="said">💬 ${esc(lt.nm)}: ${esc(lt.t)}</span>`:""}</button>`}
 
 function render(){reindex();rebuild();
   const A=board(),allRs=[...RV.values()].flat(),nR=allRs.length,rated=A.filter(p=>RV.has(p.id)).length;
   const nO=A.filter(p=>p.pay==="o").length,nX=A.filter(p=>p.pay==="x").length,nE=A.length-nO-nX,pc=v=>Math.round(v/A.length*100);
   const KL=A.map(kk).filter(Boolean),kAvg=KL.length?(KL.reduce((s,k)=>s+k[0],0)/KL.length).toFixed(1):"–",avgAll=nR?(allRs.reduce((s,x)=>s+x.r,0)/nR).toFixed(1):"–";
-  $("#kpis").innerHTML=`<span class="kpi k1"><b>${A.length}</b>곳 보드</span><span class="kpi k2"><b>${pc(nO)}%</b>비플 O</span><span class="kpi k3"><b>${NEAR.length}</b>곳 근처 비플</span><span class="kpi k4"><b>${nR}</b>개 후기 · ★${avgAll}</span><span class="kpi k6"><b>${kAvg}</b>카카오 평균</span>`;
+  $("#kpis").innerHTML=`<span class="kpi k1"><b>${A.length}</b>곳 보드</span><span class="kpi k2"><b>${pc(nO)}%</b>비플 O</span><span class="kpi k3"><b>${nNear()}</b>곳 근처 비플</span><span class="kpi k4"><b>${nR}</b>개 후기 · ★${avgAll}</span><span class="kpi k6"><b>${kAvg}</b>카카오 평균</span>`;
   drawFeed(allRs);
   const cnt=k=>filtered(k).length;
   $("#tabs").innerHTML=[["o","비플페이 O"],["x","비플페이 X"],["e","그 외"],["a","전체"],["n","📍 근처 비플 가맹점"]].map(([k,t])=>`<button class="tab t-${k}" data-pay="${k}" aria-pressed="${filt.pay===k}">${t}<small>${cnt(k)}</small></button>`).join("");
   $("#cats").innerHTML=["전체",...CATS].map(c=>`<button class="chip" data-cat="${c}" aria-pressed="${filt.cat===c}">${CE[c]||"✨"} ${c}</button>`).join("");
   const tn=$("#tabNote");tn.hidden=!(filt.pay==="n"||filt.pay==="x");
-  tn.innerHTML=filt.pay==="n"?`📍 화이트보드엔 없지만 <b>제로페이(비플페이) 가맹점</b>으로 등록된 솔밭공원역 반경 약 800m 가게예요. 최근 제로페이 결제가 있었던 곳만 넣었어요 (${ASOF} 제로페이 공식 사이트 기준, 거리는 도로명 주소로 추정). 가기 전에 결제 가능한지 한 번 확인해 주세요.`
-    :`💡 <b>제로페이 등록 ✓</b> 표시가 있는 곳은 제로페이 가맹점 목록에 있어요. 보드엔 비플 X지만 비플로 결제될 수도 있으니 확인해 보세요.`;
+  tn.innerHTML=filt.pay==="n"?`📍 화이트보드엔 없지만 <b>제로페이(비플페이) 가맹점</b>으로 등록된 솔밭공원역 반경 약 800m 가게예요. <b>근처 비플</b>은 최근 제로페이 결제가 있었던 곳, <b>비플 ?</b>는 등록만 되어 있고 최근 결제가 없는 식당이에요 (${ZASOF} 제로페이 공식 사이트 전수 조회, 거리는 도로명 주소로 추정). 가기 전에 결제 가능한지 한 번 확인해 주세요.`
+    :`💡 <b>제로페이 최근결제 ✓</b> 표시가 있는 곳은 ${ZASOF}에 제로페이 공식 사이트에서 최근 결제 이력이 확인된 곳이에요. 보드엔 비플 X여도 비플로 결제될 수 있으니 확인해 보세요.`;
   const l=filtered();const kv=p=>kk(p)?kk(p)[0]:-1,kn=p=>kk(p)?kk(p)[1]:0,S=p=>stat(p.id);
   if(filt.sort==="kakao")l.sort((a,b)=>kv(b)-kv(a)||kn(b)-kn(a));else if(filt.sort==="rating")l.sort((a,b)=>S(b).avg-S(a).avg||S(b).n-S(a).n);
   else if(filt.sort==="count")l.sort((a,b)=>S(b).n-S(a).n);else if(filt.sort==="name")l.sort((a,b)=>a.name.localeCompare(b.name,"ko"));else l.sort((a,b)=>a.ord-b.ord);
   $("#board").innerHTML=l.length?rndCard(l)+l.map(cardHTML).join(""):'<p class="empty">조건에 맞는 가게가 없어요 🥲 검색어나 종류를 바꿔 보세요.</p>';
-  $("#pay").innerHTML=`<div class="stack3"><i style="width:${pc(nO)}%;background:var(--lime)"></i><i style="width:${pc(nX)}%;background:var(--pink)"></i><i style="width:${100-pc(nO)-pc(nX)}%;background:#e4dff0"></i></div>
-   <div class="row" style="padding:0"><span class="tag">비플 O ${nO}곳</span><span class="tag">비플 X ${nX}곳</span><span class="tag">그 외 ${nE}곳</span><span class="tag zp">근처 비플 가맹점 +${NEAR.length}곳</span></div>`;
+  $("#pay").innerHTML=`<div class="stack3"><i style="width:${pc(nO)}%;background:var(--lime)"></i><i style="width:${pc(nX)}%;background:var(--pink)"></i><i style="width:${100-pc(nO)-pc(nX)}%;background:var(--lav)"></i></div>
+   <div class="row" style="padding:0"><span class="tag">비플 O ${nO}곳</span><span class="tag">비플 X ${nX}곳</span><span class="tag">그 외 ${nE}곳</span><span class="tag zp">근처 비플 가맹점 +${nNear()}곳</span></div>`;
   const cc=CATS.map(c=>[c,A.filter(p=>p.cat===c).length]).sort((a,b)=>b[1]-a[1]),mx=cc[0][1]||1;
   $("#catbars").innerHTML=cc.map(([c,n])=>`<div class="bar"><span>${CE[c]} ${c}</span><span><i style="width:${n/mx*100}%"></i></span><span>${n}곳</span></div>`).join("");
   const AL=everything(),top=AL.filter(p=>RV.has(p.id)).sort((a,b)=>S(b).avg-S(a).avg||S(b).n-S(a).n).slice(0,5);
@@ -376,10 +408,10 @@ function render(){reindex();rebuild();
     const per={};for(const x of rs){(per[x.pid]=per[x.pid]||[]).push(x.r)}const fav=Object.entries(per).map(([id,a])=>[id,a.reduce((s,v)=>s+v,0)/a.length,a.length]).sort((a,b)=>b[1]-a[1]||b[2]-a[2])[0];const fp=fav&&find(fav[0]);
     return `<div class="grp"><span class="gb g${g}">${g}조</span><span>${n?`<b>후기 ${n}개</b> · <span class="stars">★ ${av.toFixed(1)}</span>${fp?`<br><span class="dim" style="font-size:12.5px">최애: </span><button class="linkbtn" data-open="${esc(fp.id)}"><b>${esc(fp.name)}</b></button>`:""}`:'<span class="dim">아직 후기가 없어요</span>'}</span></div>`}).join("");
   const kLow=ktop[ktop.length-1],kOtop=ktop.find(p=>p.pay==="o");const oCat=CATS.map(c=>[c,A.filter(p=>p.cat===c&&p.pay==="o").length]).sort((a,b)=>b[1]-a[1])[0];
-  const xz=A.filter(p=>p.pay==="x"&&ZPON[p.name]).length;
+  const xz=A.filter(p=>p.pay!=="o"&&ZPON[p.name]&&ZPON[p.name].st==="y").length;
   $("#ins").innerHTML=[`비플 O ${nO}곳 중 <b>${oCat[0]}</b>이 ${oCat[1]}곳으로 최다`,kOtop?`카카오 기준 비플 O 1등은 <b>${esc(kOtop.name)}</b>(★${kk(kOtop)[0].toFixed(1)}, 후기 ${kk(kOtop)[1]}건)`:"",
-    kLow?`<b>${esc(kLow.name)}</b>은 카카오 후기 ${kk(kLow)[1]}건에 ★${kk(kLow)[0].toFixed(1)}로 가장 낮아요`:"",xz?`보드엔 비플 X인데 제로페이 가맹점으로 등록된 곳이 ${xz}곳 있어요. 비플 되는지 확인해 볼 만해요`:"",
-    `보드 밖에도 근처 비플(제로페이) 가맹점이 <b>${NEAR.length}곳</b> 더 있어요`].filter(Boolean).map(t=>`<li>${t}</li>`).join("");
+    kLow?`<b>${esc(kLow.name)}</b>은 카카오 후기 ${kk(kLow)[1]}건에 ★${kk(kLow)[0].toFixed(1)}로 가장 낮아요`:"",xz?`보드엔 비플 X·그 외인데 최근 제로페이 결제가 있는 곳이 ${xz}곳 있어요. 비플 되는지 확인해 볼 만해요`:"",
+    `보드 밖에도 최근 제로페이 결제가 있는 근처 가맹점이 <b>${nNear()}곳</b> 더 있어요 (${ZASOF} 조회)`].filter(Boolean).map(t=>`<li>${t}</li>`).join("");
   if(cur&&$("#ov").classList.contains("on")&&!typing())drawDlg();
   drawShared();
 }
@@ -403,9 +435,9 @@ function drawDlg(fresh){const p=find(cur);if(!p)return closeAll();const s=stat(p
   const gAvg=GROUPS.map(g=>{const r=s.rs.filter(x=>x.g===g);return r.length?`<span class="tag"><span class="gtag g${g}">${g}조</span> ★${(r.reduce((a,x)=>a+x.r,0)/r.length).toFixed(1)} (${r.length})</span>`:""}).join("");
   const list=s.rs.filter(r=>rvFilter==="all"||(rvFilter==="p"?r.kind==="p"&&!r.g:r.g===+rvFilter));
   $("#dlg").innerHTML=`<button class="x" data-close aria-label="닫기">×</button>
-  <span class="pay p-${p.pay}" style="position:static;display:inline-block;margin-bottom:6px">${PAY[p.pay]}</span>${z&&p.pay!=="o"?' <span class="tag zp">제로페이 등록 ✓</span>':""}
+  <span class="pay p-${p.pay}" style="position:static;display:inline-block;margin-bottom:6px">${PAY[p.pay]}</span> ${zTag(p)}${z&&z.st==="bad"?'<p class="zpwarn">⚠ 제로페이 가맹점 목록엔 있지만, 팀원이 실제로 비플·제로페이 결제가 안 된다고 알려 줬어요.</p>':""}
   <h2 id="dName">${esc(p.name)}</h2><div class="row" style="padding:0"><span class="tag">${CE[p.cat]||""} ${esc(p.cat)}</span><span class="dim">${esc(p.menu)}</span>${p.addr?`<span class="dim">📍 ${esc(p.addr)}</span>`:""}</div>
-  ${p.note?`<p style="font:700 20px Gaegu;color:var(--pink);margin:6px 0 0">${esc(p.note)}</p>`:""}
+  ${p.note?`<p style="font:700 20px Gaegu;color:var(--memo);margin:6px 0 0">${esc(p.note)}</p>`:""}
   <div class="maps">${links(p.name)}</div>${extBlock(p)}
   <div class="inner"><b class="jua" style="font-size:17px">구글·네이버 평점 메모</b> ${e.ts?`<span class="dim" style="font-size:12px">· ${new Date(e.ts).toLocaleDateString("ko-KR")} 기록</span>`:""}
    <div class="f2" style="margin-top:6px"><label class="dim" style="font-size:12.5px;display:grid;gap:3px">구글 별점<input id="eG" inputmode="decimal" placeholder="예: 4.3" value="${esc(e.g||"")}" ${ro?"disabled":""}></label>
@@ -445,7 +477,7 @@ let lad=null;const LEV=9;
 function names(){return $("#lNames").value.split(/[,，\n]/).map(s=>s.trim()).filter(Boolean).slice(0,8)}
 function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
 function ladPool(){const v=$("#lPool").value,B=board();if(v==="custom")return $("#lCust").value.split(/[,，]/).map(s=>s.trim()).filter(Boolean).slice(0,8).map(n=>({id:"",name:n.slice(0,20)}));
-  if(v==="on")return B.filter(p=>p.pay==="o").concat(NEAR.filter(p=>p.cat!=="카페·빵"));if(v==="a")return B;return B.filter(p=>p.pay===v)}
+  if(v==="on")return B.filter(p=>p.pay==="o").concat(NEAR.filter(p=>p.pay==="n"&&p.cat!=="카페·빵"));if(v==="a")return B;return B.filter(p=>p.pay===v)}
 function outcomes(n){let pool=ladPool();if(!pool.length)pool=board().filter(p=>p.pay==="o");const pick=[],used=new Set();
   for(let i=0;i<n;i++){const left=pool.filter(p=>!used.has(p.name));const src=left.length?left:pool;const w=src.map(p=>p.id?weight(p):1),tot=w.reduce((a,b)=>a+b,0);let x=Math.random()*tot,c=src[src.length-1];for(let j=0;j<src.length;j++){x-=w[j];if(x<=0){c=src[j];break}}used.add(c.name);pick.push({id:c.id,name:c.name})}return pick}
 function makeLadder(){const nm=names();$("#lShare").hidden=true;$("#lShare").textContent="팀에 결과 공유";
